@@ -170,7 +170,7 @@ Before generating files, run a compatibility-matrix check on the resolved versio
 
 4. **Compose BOM ↔ Compose Compiler** — the BOM month should not lead the compiler version by more than ~3 months. If BOM is `2026.04.01` and compiler is from a Kotlin from 2025, downgrade the BOM to the matching window or upgrade Kotlin.
 
-5. **Robolectric ↔ Android SDK** — `robolectric.properties` `sdk=` value must be ≤ Robolectric's supported SDK ceiling. Robolectric 4.16 supports up to Android 16 (SDK 36), and tests that target SDK 36 need JDK 21. Default `sdk=34`; bump only if Robolectric supports it.
+5. **Robolectric ↔ Android SDK** — `robolectric.properties` `sdk=` value must be ≤ Robolectric's supported SDK ceiling. Robolectric 4.16 supports up to Android 16 (SDK 36), and tests that target SDK 36 need JDK 21. Keep the default `sdk=34`, which is well inside that range; never set a value above the ceiling.
 
 6. **navigation3 ↔ Compose BOM** — Nav3 1.1.x targets Compose 1.7+. If Compose BOM resolves to a Compose < 1.7, downgrade Nav3 or upgrade Compose.
 
@@ -221,10 +221,10 @@ Follow the conventions skill for every file. Strict rules:
 - `core/model/` — placeholder; uses `<project>.jvm.library`
 - `core/data/` — Koin Qualifiers, session store interface (if Auth), network interceptor scaffold (if Network), and the **env + dev-tools data layer** (see conventions §Environment + dev tools): `env/EnvironmentConfig.kt`, `env/EnvironmentConfigImpl.kt` (DataStore-backed), `env/di/EnvironmentModule.kt` (`val environmentModule`), and `network/EnvironmentBaseUrlInterceptor.kt`. **`core/data` applies `<project>.android.flavors`** so it gets `BuildConfig.IS_QA` and `BuildConfig.API_BASE_URL`. Add `androidx-datastore-preferences` to its `dependencies { }`.
 - `core/designsystem-base/` (or `core/designsystem/` if mobile-only) — color tokens, typography, Spacing
-- `core/designsystem-mobile/` — `<Project>Theme`, `@<Project>Previews`, `<Project>Loading`, `<Project>ErrorState`, `HandleEffects`
+- `core/designsystem-mobile/` — `<Project>Theme`, `@<Project>Previews`, `<Project>Loading`, `<Project>ErrorState`, `HandleEffects` (mobile-only: no `-mobile` module, these go in `core/designsystem/`)
 - `core/ui-mobile/` — shared composables + **dev-tools UI** under `dev/`: `ShakeDetector.kt` (`ShakeListener`), `DevToolsBroadcastListener.kt`, `EnvSelectorDialog.kt`, `DevToolsHost.kt`. Verbatim shapes from the conventions skill. Depends on `:core:data`. **Does NOT apply `<project>.android.flavors`.**
 - `core/testing/` — `MainCoroutineRule` + shared test helpers
-- If TV: `core/designsystem-tv/`, `core/ui-tv/` (with its own `dev/DevToolsHost.kt` — broadcast-only, no shake). When both mobile + TV are picked, lift `DevToolsBroadcastListener.kt`, `EnvSelectorDialog.kt` and `ShakeDetector.kt` (`ShakeListener`) into a shared `core/ui-base/` module that both `ui-mobile` and `ui-tv` depend on. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
+- If TV: `core/designsystem-tv/`, `core/ui-tv/` (with its own `dev/DevToolsHost.kt` — broadcast-only, no shake). When both mobile + TV are picked, lift `DevToolsBroadcastListener.kt`, `EnvSelectorDialog.kt` into a shared `core/ui-base/` module that both `ui-mobile` and `ui-tv` depend on. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
 
 ### 10.5 — feature modules
 
