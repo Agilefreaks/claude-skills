@@ -28,7 +28,7 @@ These apply to every step below, for the whole run.
 - **Never invent helpers in build-logic.** Use exactly the 9 (or 8) plugin classes the conventions skill names. Inline duplication is the right call.
 - **Never use `CommonExtension`.** Each plugin configures its own `ApplicationExtension` or `LibraryExtension`.
 - **Never declare a `package`** on convention plugin classes — they live in the default package.
-- **Don't skip the build-success gate.** Step 11 is not optional. The user has been burned by half-broken scaffolds; the verification cycle is the contract.
+- **Don't skip the build-success gate.** Step 11 is not optional. A half-broken scaffold costs the user more to debug than the gate costs to run; the verification cycle is the contract.
 - **If a step fails 5 times**, stop, report what's failing, and let the user decide whether to retry or abort. Don't keep churning.
 - **Refuse to commit if the working tree contains sensitive or generated files** that the `.gitignore` should have caught (e.g. `local.properties`, `**/build/`, `*.keystore`). Fix the ignore, re-stage, then commit.
 
@@ -57,7 +57,7 @@ The step labels below (e.g. "Step 2 — Targets + SDK") are **rounds** in the se
    - If the directory is non-empty *and* contains files that suggest an existing project (`build.gradle`, `build.gradle.kts`, `settings.gradle*`, `gradle.properties`, `gradle/`, `app/`, `app-*/`, `core/`, `feature/`, `.git/` with content beyond a fresh init), **stop and ask the user** whether to (a) scaffold somewhere else, (b) cancel, or (c) proceed anyway (dangerous). Never overwrite a populated project without explicit confirmation.
    - An empty directory or one with only `.git/`, `.idea/`, `README.md`, or `.DS_Store` is fine — proceed.
 
-3. **Greeting:** tell the user briefly what's about to happen — "I'll ask ~22 questions one at a time, resolve the latest stable versions in parallel, generate the project, then run `./gradlew help`, `assembleDebug`, `lint`, and `test` to verify. Total time ~10–15 minutes. Every project gets `qa` (default) and `prod` product flavors and a shake/broadcast dev dialog for switching API base URL on qa builds."
+3. **Greeting:** tell the user briefly what's about to happen — "I'll ask ~22 questions one at a time, resolve the latest stable versions in parallel, generate the project, then verify the build with six Gradle runs (configuration, dependencies, qa compile, prod compile, test compile, then formatting, static analysis, lint and tests). Total time ~10–15 minutes. Every project gets `qa` (default) and `prod` product flavors and a shake/broadcast dev dialog for switching API base URL on qa builds."
 
 ## Step 1 — Identity round (plain-text, one question per message)
 
@@ -77,8 +77,6 @@ Echo the derived values so the user can correct typos before proceeding to Step 
 
 ## Step 2 — Targets + SDK (four separate AskUserQuestion calls)
 
-Send each as its own `AskUserQuestion` call with exactly one item in `questions`. Do not batch.
-
 1. **Platforms** — Mobile only (recommended) / Mobile + TV / TV only
 2. **minSdk** — 24 (Android 7) / 26 (Android 8) / 28 (Android 9) / 21 (Android 5)
 3. **compileSdk / targetSdk** — 36 (latest, recommended) / 35 / 34
@@ -86,7 +84,7 @@ Send each as its own `AskUserQuestion` call with exactly one item in `questions`
 
 ## Step 3 — Architecture (four separate AskUserQuestion calls)
 
-One call per question, in order:
+In order:
 
 1. **Network** — Retrofit + Moshi / Apollo (GraphQL) / Both / None
 2. **Persistence** — Room + DataStore / Room only / DataStore only / None
@@ -95,7 +93,7 @@ One call per question, in order:
 
 ## Step 4 — Cross-cutting (three separate AskUserQuestion calls)
 
-One call per question. Question 2 (Analytics) is skipped only when the user picked Firebase Analytics in question 1; if so, say so out loud ("Skipping analytics question — Firebase Analytics already picked.") rather than silently moving on.
+Question 2 (Analytics) is skipped only when the user picked Firebase Analytics in question 1; if so, say so out loud ("Skipping analytics question — Firebase Analytics already picked.") rather than silently moving on.
 
 1. **Firebase bundle** (multiSelect) — Crashlytics / Analytics / Messaging / Remote Config / None of these
 2. **Analytics** (skip if Firebase Analytics already picked above) — Mixpanel / Amplitude / None
@@ -114,7 +112,7 @@ Write the answers verbatim into `gradle.properties` as `<project>.qaApiBaseUrl=.
 
 ## Step 5 — UI defaults (four separate AskUserQuestion calls)
 
-One call per question, in order:
+In order:
 
 1. **Theme** — Material 3 + dynamic color / Material 3 (custom colors only) / Material 2
 2. **Dark mode** — Follow system / Always on / Always off
@@ -123,7 +121,7 @@ One call per question, in order:
 
 ## Step 6 — Tooling (four separate AskUserQuestion calls)
 
-One call per question, in order:
+In order:
 
 1. **Screenshot tests** — None (default) / Roborazzi / Paparazzi
 2. **CI** — GitHub Actions full (build + lint + spotless + detekt + test) / Build only / None
@@ -172,7 +170,7 @@ Before generating files, run a compatibility-matrix check on the resolved versio
 
 4. **Compose BOM ↔ Compose Compiler** — the BOM month should not lead the compiler version by more than ~3 months. If BOM is `2026.04.01` and compiler is from a Kotlin from 2025, downgrade the BOM to the matching window or upgrade Kotlin.
 
-5. **Robolectric ↔ Android SDK** — `robolectric.properties` `sdk=` value must be ≤ Robolectric's supported SDK ceiling. Robolectric 4.16 supports up to Android 14 (SDK 34); newer SDKs may require Robolectric `5.x`. Default `sdk=34`; bump only if Robolectric supports it.
+5. **Robolectric ↔ Android SDK** — `robolectric.properties` `sdk=` value must be ≤ Robolectric's supported SDK ceiling. Robolectric 4.16 supports up to Android 16 (SDK 36), and tests that target SDK 36 need JDK 21. Default `sdk=34`; bump only if Robolectric supports it.
 
 6. **navigation3 ↔ Compose BOM** — Nav3 1.1.x targets Compose 1.7+. If Compose BOM resolves to a Compose < 1.7, downgrade Nav3 or upgrade Compose.
 
@@ -191,7 +189,7 @@ Compatibility check:
 All compatible.
 ```
 
-If a check fails, propose a fix (downgrade or upgrade one specific library) and ask the user to confirm before proceeding. Don't push through with a known-incompatible set — that's the bug class that ate ~3 min on real scaffolds.
+If a check fails, propose a fix (downgrade or upgrade one specific library) and ask the user to confirm before proceeding. Don't push through with a known-incompatible set — it fails only at build time, after every file has been generated.
 
 ## Step 10 — Generate files
 
@@ -226,14 +224,14 @@ Follow the conventions skill for every file. Strict rules:
 - `core/designsystem-mobile/` — `<Project>Theme`, `@<Project>Previews`, `<Project>Loading`, `<Project>ErrorState`, `HandleEffects`
 - `core/ui-mobile/` — shared composables + **dev-tools UI** under `dev/`: `ShakeDetector.kt` (`ShakeListener`), `DevToolsBroadcastListener.kt`, `EnvSelectorDialog.kt`, `DevToolsHost.kt`. Verbatim shapes from the conventions skill. Depends on `:core:data`. **Does NOT apply `<project>.android.flavors`.**
 - `core/testing/` — `MainCoroutineRule` + shared test helpers
-- If TV: `core/designsystem-tv/`, `core/ui-tv/` (with its own `dev/DevToolsHost.kt` — broadcast-only, no shake). When both mobile + TV are picked, lift `DevToolsBroadcastListener.kt` and `EnvSelectorDialog.kt` into a shared `core/ui-base/` module that both `ui-mobile` and `ui-tv` depend on. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
+- If TV: `core/designsystem-tv/`, `core/ui-tv/` (with its own `dev/DevToolsHost.kt` — broadcast-only, no shake). When both mobile + TV are picked, lift `DevToolsBroadcastListener.kt`, `EnvSelectorDialog.kt` and `ShakeDetector.kt` (`ShakeListener`) into a shared `core/ui-base/` module that both `ui-mobile` and `ui-tv` depend on. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
 
 ### 10.5 — feature modules
 
 For each user-listed feature `<feature>`:
 
 - `feature/<feature>/data/` — **shared between mobile and TV, but internal to the feature.** Build file applies `<prefix>.android.library` + `<prefix>.android.lint` (+ `ksp` if Moshi codegen / Room). Generates `<Feature>Repository.kt` (public interface), `<Feature>RepositoryImpl.kt` (**marked `internal class`** — not visible outside the data module), and `di/<Feature>DataModule.kt` exposing `val <feature>DataModule`. Public surface of this module is exactly two symbols: the `Repository` interface and the `<feature>DataModule` Koin value. Everything else stays `internal`. See `conventions/references/data-encapsulation.md` for the verbatim shapes.
-- `feature/<feature>/ui-mobile/` — **owns its own MVI stack**: `build.gradle.kts` applying `<prefix>.android.feature`, Route + Entry in `<root-pkg>.feature.<feature>`, MVI trio, `<Feature>ViewModel`, Screen + ScreenContent + `@<Project>Previews` + Robolectric Compose tests, `Module.kt` with `val <feature>Module` registering the mobile VM, `<Feature>Modules.kt` aggregating `<feature>Module + <feature>DataModule`. Depends on `:core:designsystem-mobile` and `:core:ui-mobile`.
+- `feature/<feature>/ui-mobile/` — **owns its own MVI stack**: `build.gradle.kts` applying `<prefix>.android.feature`, Route + Entry in `<root-pkg>.feature.<feature>`, MVI trio, `<Feature>ViewModel`, Screen + ScreenContent + `@<Project>Previews` + Robolectric Compose tests, `Module.kt` with `val <feature>Module` registering the mobile VM, `<Feature>Modules.kt` aggregating `<feature>Module + <feature>DataModule`. Depends on `:core:designsystem-mobile` (`:core:designsystem` if mobile-only) and `:core:ui-mobile`.
 - **If TV: `feature/<feature>/ui-tv/`** — **independent MVI stack, in the `.tv` sub-package**. Same shape as ui-mobile but under `<root-pkg>.feature.<feature>.tv` so class names (`<Feature>ViewModel`, `<Feature>Route`, `<Feature>Action/State/Effect`, `<Feature>Screen`, `<Feature>ScreenContent`) don't collide. Has its own `<Feature>ViewModel` whose state, actions, and effects can diverge from mobile (focus-driven nav, D-pad input, different layouts). Has its own Koin `Module.kt`, its own `<Feature>Modules.kt` aggregator (same identifier `<feature>Modules`, but in the `.tv` package — `app-tv` imports it from there). Depends on `:core:designsystem-tv` and `:core:ui-tv`, and reuses the **same** `:feature:<feature>:data` module. Has its own ViewModel tests and Compose UI tests under `src/test/kotlin/`.
 
 **Rule:** every ui module has its own ViewModel. Never share a ViewModel between mobile and TV. The data module is shared, the ui logic is not.
@@ -256,7 +254,7 @@ For each user-listed feature `<feature>`:
 
 - **Spotless block in root build.gradle.kts** — target `**/*.kt` and `**/*.kts`, ktlint at the catalog-pinned version.
 - If pre-commit: `.githooks/pre-commit` + setup note.
-- If CI: `.github/workflows/ci.yml`.
+- If CI: `.github/workflows/build.yml`.
 - If Dependabot: `.github/dependabot.yml`.
 
 ### 10.8 — Firebase (if any)
@@ -398,7 +396,7 @@ Run each step. If a step fails, **read the error, fix the offending file(s), and
 
 ### 11.4 — Warning sweep (REQUIRED — do not skip)
 
-A clean compile/test run is not enough — **warnings must be addressed too**. After the four gradle commands pass, scan their output for warnings and fix them:
+A clean compile/test run is not enough — **warnings must be addressed too**. After the six gradle commands pass, scan their output for warnings and fix them:
 
 1. **Kotlin compiler warnings** — re-run `./gradlew :app-mobile:compileQaDebugKotlin --warning-mode=all --no-daemon` (and `:app-tv:compileQaDebugKotlin` if TV). Look for lines starting with `w:` (warning) or containing `warning:`. Categories to expect and how to handle:
    - **Deprecation warnings** (`'X' is deprecated`) — switch to the recommended replacement. Don't suppress unless the replacement isn't available yet (then `@Suppress("DEPRECATION")` with a one-line comment explaining why).

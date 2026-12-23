@@ -153,7 +153,7 @@ For a manual one-off bump, edit `gradle/libs.versions.toml` directly, then run `
 
 ## What the plugin DOES NOT do
 
-- **It does not commit or push.** The user controls the commit boundary.
+- **It does not push.** It makes one local commit (`setup architecture`) after verification passes.
 - **It does not modify files outside the current working directory.**
 - **It does not install Gradle, Android SDK, or any Java runtime.** The host machine needs Android Studio (or at least JDK 21 + Android SDK) installed.
 - **It does not add features after the initial scaffold.** Use the project-local `<project>-android-planner` and `<project>-android-implementer` skills for that — they understand your project's specifics in a way that a generic feature-add skill couldn't.
