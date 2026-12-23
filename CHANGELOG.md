@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **code-review** (1.5.0 → 1.5.1) — Setup and README no longer quote a stale price ratio for Fable, or claim it runs more classifiers than Opus.
+- **android-project-aligner** (0.2.0 → 0.2.1) — the reference files give the same `BaseViewModel` type-parameter order, plugin accessors, module paths and namespaces as the conventions they point to; the README lists the skill's eleven phases.
 
 ### Changed
 

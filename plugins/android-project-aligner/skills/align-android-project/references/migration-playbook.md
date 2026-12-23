@@ -130,7 +130,7 @@ This catches "convention plugin doesn't compile" / "implementationClass doesn't 
 
 **Steps:**
 
-1. **For mobile-only projects**: use `core/designsystem` + `core/ui` (no `-base`/`-mobile` split). The split adds noise without payoff for a single form factor.
+1. **For mobile-only projects**: use `core/designsystem` + `core/ui-mobile` (no `-base`/`-mobile` split in the design system). The split adds noise without payoff for a single form factor.
 
 2. **For mobile + TV**:
    - `core/designsystem-base/` — color tokens (`object <Project>Colors`), typography (`val <Project>Typography`), spacing (`object Spacing`), shapes if needed. Pure-Kotlin (`<project>.jvm.library`) if tokens are non-Compose; `<project>.android.library` if any token references Compose types.
@@ -207,12 +207,12 @@ This catches "convention plugin doesn't compile" / "implementationClass doesn't 
    - For mobile + TV projects, the rename to `-mobile` is required so the TV module can be added without ambiguity. Use `git mv`.
 
 3. **For each feature ui module, regenerate the build.gradle.kts** per `conventions/references/feature-build-files.md`:
-   - `plugins { alias(libs.plugins.<project>-android-feature) }`
-   - `android { namespace = "<root-pkg>.feature.<x>" }`
+   - `plugins { alias(libs.plugins.<project>.android.feature) }`
+   - `android { namespace = "<root-pkg>.feature.<x>.ui.mobile" }` (`.ui.tv` for the TV module)
    - `dependencies { implementation(project(":feature:<x>:data")) ... }` with `implementation` scope (never `api`).
 
 4. **For each feature data module, regenerate the build.gradle.kts** per `conventions/references/data-encapsulation.md`:
-   - `plugins { alias(libs.plugins.<project>-android-library) alias(libs.plugins.<project>-android-lint) }` (+ KSP / Room if used).
+   - `plugins { alias(libs.plugins.<project>.android.library) alias(libs.plugins.<project>.android.lint) }` (+ KSP / Room if used).
    - `android { namespace = "<root-pkg>.feature.<x>.data" }`.
 
 **Verification per feature:**
@@ -269,9 +269,9 @@ This catches "convention plugin doesn't compile" / "implementationClass doesn't 
 **Steps:**
 
 1. **`app-mobile/build.gradle.kts`**:
-   - `plugins { alias(libs.plugins.<project>-android-application) alias(libs.plugins.<project>-android-application-compose) alias(libs.plugins.<project>-android-lint) alias(libs.plugins.<project>-android-flavors) }` — flavors **last**.
+   - `plugins { alias(libs.plugins.<project>.android.application) alias(libs.plugins.<project>.android.application.compose) alias(libs.plugins.<project>.android.lint) alias(libs.plugins.<project>.android.flavors) }` — flavors **last**.
    - `android { namespace = "<root-pkg>" ... }`
-   - `dependencies { implementation(project(":app-mobile:feature:<x>:ui-mobile")) ... }` — **never** `:data`.
+   - `dependencies { implementation(project(":feature:<x>:ui-mobile")) ... }` — **never** `:data`.
 
 2. **`<Project>Application.kt`** — `startKoin { androidContext(this@<Project>Application); modules(listOf(appModule, environmentModule) + <feature>Modules + ...) }`. Include `environmentModule` if Phase 5 ran.
 
@@ -434,7 +434,7 @@ Verification: `./gradlew :app-mobile:compileQaDebugKotlin` + manual smoke test o
 High risk, M–L effort per feature. When migrating:
 
 - Phase 3 already introduces the canonical `BaseViewModel` alongside.
-- One feature at a time: rewrite the ViewModel to extend `BaseViewModel<Action, State, Effect>`, replace state stream with `StateFlow`, replace effects with `Channel`, replace actions with `MutableSharedFlow`.
+- One feature at a time: rewrite the ViewModel to extend `BaseViewModel<State, Action, Effect>`, replace state stream with `StateFlow`, replace effects with `Channel`, replace actions with `MutableSharedFlow`.
 - Update the feature's tests to use Turbine + `MainCoroutineRule(UnconfinedTestDispatcher())`.
 - Leave un-migrated features on the old base. Document the coexistence in the implementer skill.
 
