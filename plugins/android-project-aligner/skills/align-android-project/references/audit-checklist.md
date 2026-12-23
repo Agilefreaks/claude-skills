@@ -119,7 +119,7 @@ cat settings.gradle.kts 2>/dev/null | grep -E "^include\("
 Expected modules:
 - `app-mobile/` (always)
 - `app-tv/` (only if TV)
-- `core/common`, `core/data`, `core/designsystem-base` (or `core/designsystem` for mobile-only), `core/designsystem-mobile`, `core/designsystem-tv` (TV only), `core/model`, `core/testing`, `core/ui-mobile`, `core/ui-tv` (TV only)
+- `core/common`, `core/data`, `core/designsystem-base` (or `core/designsystem` for mobile-only), `core/designsystem-mobile` (not for mobile-only), `core/designsystem-tv` (TV only), `core/model`, `core/testing`, `core/ui-mobile`, `core/ui-tv` (TV only)
 - For every feature `<x>`: `feature/<x>/data`, `feature/<x>/ui-mobile`, `feature/<x>/ui-tv` (TV only)
 
 Mismatches:
@@ -154,7 +154,7 @@ Check each file against the conventions skill `references/mvi-base.md`:
 - `ViewAction` is a marker interface (`interface ViewAction`).
 - `ViewState` is a marker interface.
 - `ViewSideEffect` is a marker interface.
-- `BaseViewModel<Action: ViewAction, State: ViewState, Effect: ViewSideEffect>` has:
+- `BaseViewModel<State: ViewState, Action: ViewAction, Effect: ViewSideEffect>` has:
   - `_state: MutableStateFlow<State>` exposed via `asStateFlow()`.
   - `_effects: Channel<Effect>` exposed via `receiveAsFlow()`.
   - `_actions: MutableSharedFlow<Action>` with `extraBufferCapacity = 64`.
@@ -285,7 +285,7 @@ grep -rE 'TextStyle\(|fontSize = ' --include='*.kt' feature/ 2>/dev/null | head 
 (Substitute `<Project>` with the actual class prefix from Step 1.4.)
 
 Checks:
-- `<Project>Theme` composable in `core/designsystem-mobile`? → important, S, low if missing.
+- `<Project>Theme` composable in `core/designsystem-mobile` (`core/designsystem` if mobile-only)? → important, S, low if missing.
 - `@<Project>Previews` multi-preview annotation? → important, S, low if missing.
 - Hardcoded colors in feature modules → important, S–M, low. Boy Scout phase or Phase 4. Action: promote to design-system tokens.
 - Hardcoded text styles → same.

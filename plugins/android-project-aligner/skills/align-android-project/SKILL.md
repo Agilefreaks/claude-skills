@@ -245,7 +245,7 @@ Read `references/migration-playbook.md` for the canonical phase recipes. The def
 
 10. **Tests** — `MainCoroutineRule` defaults to `UnconfinedTestDispatcher`, `robolectric.properties` `sdk=34`, Compose tests live in `src/test/kotlin/`. For each feature, add at least one ViewModel test (action-handling + effect-emission via Turbine) and one ScreenContent Compose test (action dispatch + state-driven rendering) **only if missing** — don't replace existing tests. Verification: `./gradlew test --no-daemon`. Skippable: yes (but the project-local implementer skill expects this shape).
 
-11. **Project-local skills** — generate (or update) `.claude/skills/<project>-android-planner/SKILL.md` + references and `.claude/skills/<project>-android-implementer/SKILL.md` + references. Uses the same generation logic as `init-android-project` Step 10.9 — see that skill for the exact layout. Verification: file existence + `<Project>Previews` placeholder substitution. Skippable: no (this is the deliverable that makes future work cheap).
+11. **Project-local skills** — generate (or update) `.claude/skills/<project>-android-planner/SKILL.md` + references and `.claude/skills/<project>-android-implementer/SKILL.md` + references. Uses the same generation logic as `init-android-project` Step 10.9 — see that skill for the exact layout. Verification: file existence + `<Project>Previews` placeholder substitution. Skippable: only after the Step 8 confirmation (this is the deliverable that makes future work cheap).
 
 ### Phase decisions to defer to the user
 
