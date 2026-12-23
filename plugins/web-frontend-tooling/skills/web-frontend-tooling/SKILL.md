@@ -52,7 +52,7 @@ git push    ──► husky pre-push    ──► tsc --noEmit && oxlint
 ## Step 0 — Detect the package manager
 
 Do **not** assume npm. Detect the project's package manager and use it for every
-install/run/dlx command below. Detect from, in order of precedence:
+install/run/exec command below. Detect from, in order of precedence:
 
 1. Lockfile: `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lockb`/`bun.lock` → bun,
    `package-lock.json` → npm.
@@ -139,7 +139,7 @@ reference snapshot:
   "format": "oxfmt",
   "format:check": "oxfmt --check",
   "type-check": "tsc --noEmit",
-  "unused-code": "knip",
+  "unused-code": "knip",   // only if knip is included
   "prepare": "husky"
 }
 ```
@@ -389,7 +389,7 @@ word alone — review the diff.
 - [ ] Decide linter (oxlint preferred; ask if eslint present)
 - [ ] Decide formatter (oxfmt preferred; ask if prettier present)
 - [ ] `<install> oxlint oxfmt husky lint-staged` (plus `knip` if included)
-- [ ] Add `lint` / `format` / `format:check` / `type-check` / `unused-code` / `prepare` scripts
+- [ ] Add `lint` / `format` / `format:check` / `type-check` / `prepare` scripts (plus `unused-code` if knip is included)
 - [ ] Add `.oxfmtrc.json` (reconcile with existing code style)
 - [ ] Add `.oxlintrc.json` (reconcile rules + ignore paths with project)
 - [ ] `<exec> husky init`
