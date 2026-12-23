@@ -52,4 +52,6 @@ After the file is generated, add `CLAUDE_CODE_OAUTH_TOKEN` as a repository secre
    - `skills/<name>/SKILL.md` — skill content
    - `README.md` — documentation
 2. Add an entry to `.claude-plugin/marketplace.json`
-3. Update `CHANGELOG.md`
+3. Add a row to the Plugin Catalogue table above
+4. Add an entry under `[Unreleased]` in `CHANGELOG.md`
+5. Run `claude plugin validate plugins/<name>` and `claude plugin validate .`

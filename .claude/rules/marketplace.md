@@ -40,7 +40,7 @@ A plugin version is written in three places. When updating a plugin, bump all th
 
 All three must always be in sync — CI fails the PR when they drift.
 
-The marketplace `metadata.version` is separate. It is the marketplace's own release number and moves once per release, in the `chore(release)` commit that promotes `[Unreleased]` to a dated heading — not in the feature PR, whatever that PR changed. Both releases so far (`c866321`, `49befc0`) did exactly that: a single plugin bump each, no new plugin, and `metadata.version` moved anyway.
+The marketplace `metadata.version` is separate. It is the marketplace's own release number and moves once per release, in the `chore(release)` commit that promotes `[Unreleased]` to a dated heading — not in the feature PR, whatever that PR changed. It moves on every release, including one with a single plugin bump and no new plugin.
 
 `claude plugin validate` checks that the two manifests parse and that every `SKILL.md` frontmatter is well-formed; it exits non-zero on either failure. It does **not** compare versions — `.github/workflows/validate.yml` does that in a separate step, across the three places listed above.
 

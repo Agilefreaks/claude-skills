@@ -153,7 +153,7 @@ Include "set up", "configure", and "onboard" in the frontmatter `description` so
 
 ## Writing for the current model generation
 
-A skill is a per-model artifact. A line that is load-bearing on one generation becomes dead weight — sometimes actively harmful — on the next. Re-read this section whenever a new Claude model ships, and re-audit the skills against the model's prompting guide.
+A skill is a per-model artifact. A line that is load-bearing on one generation becomes dead weight — sometimes actively harmful — on the next. Re-read this section whenever a new Claude model ships, and re-audit the skills against the model's prompting guide. In Claude Code, `/claude-api prompt-audit` runs that audit.
 
 ### No model names in a skill
 
