@@ -59,14 +59,14 @@ install/run/dlx command below. Detect from, in order of precedence:
 2. `package.json` `"packageManager"` field (Corepack), e.g. `"pnpm@9.x"`.
 3. If none found, ask the user; default to npm only if they have no preference.
 
-Command equivalents — substitute `<install>`, `<run>`, and `<dlx>` everywhere in this
+Command equivalents — substitute `<install>`, `<run>`, and `<exec>` everywhere in this
 guide with the row matching the detected manager:
 
-| Manager | `<install>` (add dev dep) | `<run>` (run script) | `<dlx>` (run binary)  |
+| Manager | `<install>` (add dev dep) | `<run>` (run script) | `<exec>` (run binary) |
 | ------- | ------------------------- | -------------------- | --------------------- |
 | npm     | `npm install --save-dev`  | `npm run`            | `npx`                 |
-| pnpm    | `pnpm add --save-dev`     | `pnpm run`           | `pnpm dlx`            |
-| yarn    | `yarn add --dev`          | `yarn run`           | `yarn dlx`            |
+| pnpm    | `pnpm add --save-dev`     | `pnpm run`           | `pnpm exec`           |
+| yarn    | `yarn add --dev`          | `yarn run`           | `yarn run`            |
 | bun     | `bun add --dev`           | `bun run`            | `bunx`                |
 
 **Extension point:** The package manager. The skill follows whatever the codebase
@@ -108,7 +108,8 @@ removing any existing tool.
 ## Step 2 — Install
 
 ```bash
-<install> oxlint oxfmt husky lint-staged knip typescript
+<install> oxlint oxfmt husky lint-staged typescript
+<install> knip   # only if unused-code detection is wanted
 ```
 
 Drop `typescript` if the project already depends on it (most do).
@@ -120,6 +121,7 @@ reference snapshot:
 ```jsonc
 "devDependencies": {
   "husky": "9.1.7",
+  "knip": "6.57.0",        // only if included
   "lint-staged": "17.0.6",
   "oxfmt": "0.52.0",
   "oxlint": "1.67.0",
@@ -262,17 +264,17 @@ companion rules file.
 Initialize once:
 
 ```bash
-<dlx> husky init
+<exec> husky init
 ```
 
 This creates `.husky/` and adds the `prepare` script. Then write the two hooks,
-substituting the detected manager's `<dlx>` / `<run>` form (Step 0) — do not
+substituting the detected manager's `<exec>` / `<run>` form (Step 0) — do not
 hardcode npm into a project that uses another manager:
 
 **`.husky/pre-commit`**
 
 ```sh
-<dlx> lint-staged
+<exec> lint-staged
 ```
 
 **`.husky/pre-push`**
@@ -282,7 +284,7 @@ hardcode npm into a project that uses another manager:
 ```
 
 > Hook bodies run literal commands — there is no placeholder resolution at runtime,
-> so write the resolved form. For pnpm: `pnpm dlx lint-staged`, then
+> so write the resolved form. For pnpm: `pnpm exec lint-staged`, then
 > `pnpm run type-check && pnpm run lint`. For npm: `npx lint-staged`, then
 > `npm run type-check && npm run lint`.
 
@@ -386,12 +388,12 @@ word alone — review the diff.
 - [ ] Detect package manager (lockfile / `packageManager` field; ask if none)
 - [ ] Decide linter (oxlint preferred; ask if eslint present)
 - [ ] Decide formatter (oxfmt preferred; ask if prettier present)
-- [ ] `<install> oxlint oxfmt husky lint-staged knip`
+- [ ] `<install> oxlint oxfmt husky lint-staged` (plus `knip` if included)
 - [ ] Add `lint` / `format` / `format:check` / `type-check` / `unused-code` / `prepare` scripts
 - [ ] Add `.oxfmtrc.json` (reconcile with existing code style)
 - [ ] Add `.oxlintrc.json` (reconcile rules + ignore paths with project)
-- [ ] `<dlx> husky init`
-- [ ] Write `.husky/pre-commit` → `<dlx> lint-staged`
+- [ ] `<exec> husky init`
+- [ ] Write `.husky/pre-commit` → `<exec> lint-staged`
 - [ ] Write `.husky/pre-push` → `<run> type-check && <run> lint`
 - [ ] Add `.lintstagedrc.json`
 - [ ] (optional) Add `knip.json`; run `<run> unused-code` to find dead code
