@@ -323,7 +323,7 @@ Key non-obvious rules so this skill stays self-contained:
 - The literal Staging/Prod URLs in `environmentModule` must match the values the wizard wrote into `gradle.properties` (`<project>.qaApiBaseUrl`, `<project>.prodApiBaseUrl`). Source-of-truth for both is the wizard.
 - The broadcast action is `<applicationId>.OPEN_DEV_TOOLS` and the receiver is registered `RECEIVER_NOT_EXPORTED` — other apps cannot deliver it. The CLI trigger is `adb shell am broadcast -a <applicationId>.OPEN_DEV_TOOLS -p <applicationId>`.
 - `DevToolsHost(enabled = false)` is a zero-cost passthrough — prod builds do not register the receiver, do not subscribe to the accelerometer, and do not mount the dialog. Always gate via `BuildConfig.IS_QA`, never via a runtime flag.
-- For **mobile + TV projects**, lift the reusable composables (`DevToolsBroadcastListener`, `EnvSelectorDialog`, `ShakeListener`) into a `core/ui-base` module so `core/ui-tv` doesn't depend on `core/ui-mobile`. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
+- For **mobile + TV projects**, lift the reusable composables (`DevToolsBroadcastListener`, `EnvSelectorDialog`) into a `core/ui-base` module so `core/ui-tv` doesn't depend on `core/ui-mobile`. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
 ## libs.versions.toml structure
 
 Single catalog file at `gradle/libs.versions.toml`. Sections:
