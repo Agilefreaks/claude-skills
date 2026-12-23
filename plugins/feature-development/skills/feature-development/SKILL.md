@@ -77,7 +77,8 @@ skip or defer it. The mapping is direct:
 - **Plan mode ⇒ Phases 1–3.** Framing the requirement (1), exploring the codebase and
   establishing the green baseline (2), and producing the red/green plan (3) are all
   read-only planning work — they run *inside* plan mode. If plan mode blocks running the test
-  suite, run the baseline first thing after approval, before changing anything.
+  suite, run the baseline first thing after approval, before changing anything, and show the human any
+  failures before implementing.
 - **Phase 3's hard checkpoint *is* ExitPlanMode.** Presenting the plan and waiting for
   explicit approval is exactly plan mode's approval gate. The user's approval is the
   authorization to implement.
