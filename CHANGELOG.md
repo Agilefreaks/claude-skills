@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **web-frontend-tooling** (0.1.0 → 0.1.1) — hooks and setup run the installed binaries (`pnpm exec`, `yarn run`) instead of fetching fresh copies with `dlx`; `knip` is installed only when wanted.
 - Repository docs — the release-versioning note no longer counts two releases; the README's "Adding Plugins" steps include the catalogue row and validation; the skill-authoring rules name the prompt-audit command.
 - **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: the plugin table no longer says to apply `kotlin.android` on AGP 9.2+; two dev-tools code blocks gain the `getValue` import they need to compile; feature namespaces, the `MainCoroutineRule` package, the plugin count and the mobile-only module names now agree across the skill and its references.
+- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: the greeting, warning sweep and CI filename match what the wizard runs and generates; the Robolectric SDK ceiling is corrected; the README no longer says the wizard never commits; repeated one-question reminders are folded into the single rule at the top.
 
 ### Changed
 
