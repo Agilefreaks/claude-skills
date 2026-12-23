@@ -19,7 +19,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem-base"))   // or ":core:designsystem" if mobile-only
-    implementation(project(":core:designsystem-mobile"))
+    implementation(project(":core:designsystem-mobile")) // omit if mobile-only
     implementation(project(":core:ui-mobile"))
 }
 ```

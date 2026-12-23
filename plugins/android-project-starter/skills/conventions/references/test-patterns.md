@@ -4,10 +4,10 @@ This reference holds the canonical test code shapes referenced by `SKILL.md`'s "
 
 ## `MainCoroutineRule` — defaults to `UnconfinedTestDispatcher`
 
-`core/testing/src/main/kotlin/<root-pkg>/testing/MainCoroutineRule.kt`. The canonical rule **must** default to `UnconfinedTestDispatcher`, not `StandardTestDispatcher` — see "Why `UnconfinedTestDispatcher` is the default" below.
+`core/testing/src/main/kotlin/<root-pkg>/core/testing/MainCoroutineRule.kt`. The canonical rule **must** default to `UnconfinedTestDispatcher`, not `StandardTestDispatcher` — see "Why `UnconfinedTestDispatcher` is the default" below.
 
 ```kotlin
-package <root-pkg>.testing
+package <root-pkg>.core.testing
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

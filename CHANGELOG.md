@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **code-review** (1.5.0 → 1.5.1) — Setup and README no longer quote a stale price ratio for Fable, or claim it runs more classifiers than Opus.
 - **feature-development** (0.5.0 → 0.5.1) — the branch is created after plan approval, not inside plan mode; a baseline that plan mode cannot run is run right after approval; the ping-pong introduction matches its state machine; the README no longer mentions a merge the skill never does.
+- **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: the plugin table no longer says to apply `kotlin.android` on AGP 9.2+; two dev-tools code blocks gain the `getValue` import they need to compile; feature namespaces, the `MainCoroutineRule` package, the plugin count and the mobile-only module names now agree across the skill and its references.
 
 ### Changed
 
