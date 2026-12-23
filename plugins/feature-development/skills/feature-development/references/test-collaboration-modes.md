@@ -316,9 +316,10 @@ the agent writing the assertion. The human must write it.
 
 ## Mode 3: Ping-pong pairing
 
-Alternating authorship: human and agent take turns holding the implementation pen. The
-human always writes the test that defines what is correct; the agent always implements
-to make the current test pass and writes the next test to keep the momentum going.
+Alternating authorship: human and agent take turns holding the implementation pen.
+Whoever writes a failing test hands it to the other to make it pass, and that implementer
+writes the next one. The human writes the first test and stays authoritative on what is
+correct, so they may revise any test the agent wrote before implementing it.
 
 ### Ping-pong state machine
 

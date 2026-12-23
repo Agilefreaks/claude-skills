@@ -76,7 +76,8 @@ skip or defer it. The mapping is direct:
 
 - **Plan mode ⇒ Phases 1–3.** Framing the requirement (1), exploring the codebase and
   establishing the green baseline (2), and producing the red/green plan (3) are all
-  read-only planning work — they run *inside* plan mode.
+  read-only planning work — they run *inside* plan mode. If plan mode blocks running the test
+  suite, run the baseline first thing after approval, before changing anything.
 - **Phase 3's hard checkpoint *is* ExitPlanMode.** Presenting the plan and waiting for
   explicit approval is exactly plan mode's approval gate. The user's approval is the
   authorization to implement.
@@ -174,11 +175,12 @@ Produce an implementation plan:
 - Alternatives considered and why they were rejected
 - Risk areas: dependencies, edge cases, integration points, known unknowns
 
-Create the git branch. Branching is the first physical act — before any code is written.
-Name the branch according to the configured or default convention.
-
 **Hard human checkpoint.** Present the plan and wait for explicit approval. Do not write a
 single line of production code until the human confirms. This is the authorization gate.
+
+Once the plan is approved, create the git branch before writing any code. Branching changes
+the repository, so it waits until plan mode has been exited. Name the branch according to the
+configured or default convention.
 
 If your project defines a branch naming convention (via CI config, CLAUDE.md, or rules),
 follow it. Default: `feature/<ticket-slug>` branched from `main`.

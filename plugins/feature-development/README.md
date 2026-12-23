@@ -110,7 +110,7 @@ work ticket AF-412
 ```
 
 The skill walks through all seven phases, pausing for your explicit approval before
-implementing (Phase 3 checkpoint), before merging (Phase 6 hand-off), and before writing
+implementing (Phase 3 checkpoint), before reshaping commits (Phase 6 hand-off), and before writing
 anything a recurring correction earned (Phase 7 compound — usually nothing to approve).
 
 ## Extension points
