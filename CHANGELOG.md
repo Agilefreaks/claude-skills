@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **code-review** (1.5.0 → 1.5.1) — Setup and README no longer quote a stale price ratio for Fable, or claim it runs more classifiers than Opus.
+
 ## [1.10.0] - 2026-10-02
 
 ### Changed
