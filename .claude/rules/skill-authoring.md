@@ -72,7 +72,7 @@ Two platform behaviours are the reason:
 
 So put the non-negotiables — guardrails, prohibitions, core principles, how to communicate while working — in a standing block near the top, before the first numbered step. Ordering by narrative flow and leaving the guardrails as a closing section puts them exactly where they get dropped.
 
-Past the first 5,000 tokens, put only content the skill can afford to lose halfway through a long run: setup wizards, per-phase detail that will already have been read by the time compaction hits, and appendices. A skill that needs more than that in force at all times is a skill whose reference material belongs in `references/`.
+Past the first 5,000 tokens, put only content the skill can afford to lose halfway through a long run: per-phase detail that will already have been read by the time compaction hits, and appendices. A skill that needs more than that in force at all times is a skill whose reference material belongs in `references/`.
 
 ## Structure
 
@@ -125,11 +125,18 @@ Example blockquote:
 
 ## Setup section
 
-When your skill has extension points, include a **Setup** section in SKILL.md that describes how to interactively configure the skill. It travels with the plugin and is available wherever the skill is installed — no external files needed.
+When your skill has extension points, describe how to interactively configure it in `references/setup.md`. It travels with the plugin and is available wherever the skill is installed. SKILL.md keeps a short **Setup** section that names the file and says when to read it:
 
-**Put it after the phases, not before them**, once a skill approaches the size boundary above. Setup runs on its own invocation ("set up <skill>"), where the file has just been loaded and position costs nothing; during an actual run it is dead weight in the one part of the file that survives compaction. This is the case the Size and placement section has in mind when it names setup wizards as content to keep past the first 5,000 tokens. In a small skill, either position is fine.
+```markdown
+## Setup
 
-The Setup section should:
+When asked to set up, configure, onboard, or create a rules file for this skill, read
+`references/setup.md` and follow it. A normal run does not need it.
+```
+
+Setup runs on its own invocation ("set up <skill>"), so its text would be dead weight in every other run.
+
+`references/setup.md` should:
 
 1. **Read existing project rules first.** Instruct Claude to read `.claude/rules/` and `CLAUDE.md` before asking anything. Do not duplicate configuration that already exists in the project (build commands, test commands, coding conventions, etc.).
 2. **Inspect the project.** List what to look for: CI configs, linter configs, dependency bot configs, package manifests — whatever is relevant to the skill's extension points.

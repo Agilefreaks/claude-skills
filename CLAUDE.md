@@ -45,7 +45,7 @@ Before contributing, read `.claude/soul.md`. It captures why this repo exists an
 
 ## Plugin setup
 
-Each skill can include a **Setup** section in its SKILL.md that guides interactive configuration when a user says "set up [skill]". The setup reads the consuming project's existing rules, inspects for relevant config files, presents interactive choices, and generates a `.claude/rules/<skill-name>.md` companion rules file. No external metadata files are needed — the setup instructions travel with the SKILL.md.
+Each skill can include **Setup** instructions in its `references/setup.md`, named from a short Setup section in SKILL.md, that guide interactive configuration when a user says "set up [skill]". The setup reads the consuming project's existing rules, inspects for relevant config files, presents interactive choices, and generates a `.claude/rules/<skill-name>.md` companion rules file. No external metadata files are needed — the setup instructions travel with the skill, and are loaded only when setup is asked for.
 
 See `.claude/rules/skill-authoring.md` for how to write a Setup section.
 
