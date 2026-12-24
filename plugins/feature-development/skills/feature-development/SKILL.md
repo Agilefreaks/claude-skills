@@ -218,7 +218,7 @@ assertions, and who implements. The default, *Solo AI*, needs only this loop:
 4. Run the test, then the full suite, and fix production code until both are green.
 5. Checkpoint-commit, and repeat.
 
-Switch modes only between test cycles.
+Switch modes only between acceptance criteria.
 
 **Invariant across all modes: exactly one test at a time.** Never generate 2–10 tests
 up front. One failing test → implement → green → commit → next test.
