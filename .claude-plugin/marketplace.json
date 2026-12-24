@@ -70,7 +70,7 @@
       "name": "web-frontend-tooling",
       "source": "./plugins/web-frontend-tooling",
       "description": "Blueprint for wiring up linting, formatting, type-checking, Git hooks, and dead-code detection in a Node/TypeScript project. Prefers the Oxc toolchain (oxlint + oxfmt) with husky + lint-staged, adapts to existing ESLint/Prettier, and imposes no specific rules.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "AgileFreaks"
       },

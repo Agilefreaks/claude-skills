@@ -13,19 +13,8 @@ description: "Set up code quality tooling — linting, formatting, type-checking
 
 ## Setup
 
-When asked to set up, configure, onboard, or create a rules file for this skill:
-
-1. Read all existing project rules (`.claude/rules/`, `CLAUDE.md`) to understand what is already configured. Do not duplicate package-manager, build, or test commands — those are project-level concerns.
-2. Inspect the project for existing tooling: `package.json` (scripts + devDependencies + `packageManager` field), lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`), `.eslintrc*`, `.prettierrc*`, `.oxlintrc.json`, `.oxfmtrc.json`, `.husky/`, `.lintstagedrc*`, `tsconfig.json`, `knip.json`. Detect the package manager from the lockfile / `packageManager` field (see Step 0) and use it for every command — do not assume npm.
-3. Present interactive choices for each skill-specific decision:
-   - **Linter** — oxlint (preferred) or keep/adopt ESLint. Detect which is present.
-   - **Formatter** — oxfmt (preferred) or keep/adopt Prettier. Detect which is present.
-   - **Hook split** — pre-commit (format staged) + pre-push (type-check + lint) is the default. Offer to also lint staged files at commit time (heavier pre-commit).
-   - **Dead-code detection** — include knip as an on-demand/CI script (recommended) or skip.
-   - **Config reconciliation** — when the existing codebase deviates from the starting configs, choose per concern: change the config to match the code, or reformat/fix the code to match the config.
-4. Write `.claude/rules/web-frontend-tooling.md` containing only the user's choices that deviate from the defaults below. If all defaults are accepted, confirm no rules file is needed and stop.
-
-**What to defer to a human:** The reconcile-vs-reformat decision when an existing codebase deviates from the starting config — never silently impose a style on existing code. Always present both options and let the human pick per project.
+When asked to set up, configure, onboard, or create a rules file for this skill, read
+`references/setup.md` and follow it. Applying the tooling to a project does not need it.
 
 ---
 
@@ -52,21 +41,21 @@ git push    ──► husky pre-push    ──► tsc --noEmit && oxlint
 ## Step 0 — Detect the package manager
 
 Do **not** assume npm. Detect the project's package manager and use it for every
-install/run/dlx command below. Detect from, in order of precedence:
+install/run/exec command below. Detect from, in order of precedence:
 
 1. Lockfile: `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lockb`/`bun.lock` → bun,
    `package-lock.json` → npm.
 2. `package.json` `"packageManager"` field (Corepack), e.g. `"pnpm@9.x"`.
 3. If none found, ask the user; default to npm only if they have no preference.
 
-Command equivalents — substitute `<install>`, `<run>`, and `<dlx>` everywhere in this
+Command equivalents — substitute `<install>`, `<run>`, and `<exec>` everywhere in this
 guide with the row matching the detected manager:
 
-| Manager | `<install>` (add dev dep) | `<run>` (run script) | `<dlx>` (run binary)  |
+| Manager | `<install>` (add dev dep) | `<run>` (run script) | `<exec>` (run binary) |
 | ------- | ------------------------- | -------------------- | --------------------- |
 | npm     | `npm install --save-dev`  | `npm run`            | `npx`                 |
-| pnpm    | `pnpm add --save-dev`     | `pnpm run`           | `pnpm dlx`            |
-| yarn    | `yarn add --dev`          | `yarn run`           | `yarn dlx`            |
+| pnpm    | `pnpm add --save-dev`     | `pnpm run`           | `pnpm exec`           |
+| yarn    | `yarn add --dev`          | `yarn run`           | `yarn run`            |
 | bun     | `bun add --dev`           | `bun run`            | `bunx`                |
 
 **Extension point:** The package manager. The skill follows whatever the codebase
@@ -108,24 +97,30 @@ removing any existing tool.
 ## Step 2 — Install
 
 ```bash
-<install> oxlint oxfmt husky lint-staged knip typescript
+<install> oxlint oxfmt husky lint-staged typescript
+<install> knip   # only if unused-code detection is wanted
 ```
 
 Drop `typescript` if the project already depends on it (most do).
 
 Pin versions for reproducibility (pin exact versions for tooling deps — no `^`).
-Resolve the latest stable version of each at install time; the numbers below are a
-reference snapshot:
+Add the manager's exact flag to the install (`--save-exact` for npm and pnpm, `--exact` for
+yarn and bun): it pins the latest stable version with no separate version lookups. The
+numbers below are a reference snapshot:
 
 ```jsonc
 "devDependencies": {
   "husky": "9.1.7",
+  "knip": "6.57.0",        // only if included
   "lint-staged": "17.0.6",
   "oxfmt": "0.52.0",
   "oxlint": "1.67.0",
   "typescript": "6.0.3"
 }
 ```
+
+Once the choices are made, run `husky init` (Step 6) first, because it also edits
+`package.json`. Then write the files in Steps 3–7 in one turn.
 
 ---
 
@@ -137,7 +132,7 @@ reference snapshot:
   "format": "oxfmt",
   "format:check": "oxfmt --check",
   "type-check": "tsc --noEmit",
-  "unused-code": "knip",
+  "unused-code": "knip",   // only if knip is included
   "prepare": "husky"
 }
 ```
@@ -262,17 +257,17 @@ companion rules file.
 Initialize once:
 
 ```bash
-<dlx> husky init
+<exec> husky init
 ```
 
 This creates `.husky/` and adds the `prepare` script. Then write the two hooks,
-substituting the detected manager's `<dlx>` / `<run>` form (Step 0) — do not
+substituting the detected manager's `<exec>` / `<run>` form (Step 0) — do not
 hardcode npm into a project that uses another manager:
 
 **`.husky/pre-commit`**
 
 ```sh
-<dlx> lint-staged
+<exec> lint-staged
 ```
 
 **`.husky/pre-push`**
@@ -282,7 +277,7 @@ hardcode npm into a project that uses another manager:
 ```
 
 > Hook bodies run literal commands — there is no placeholder resolution at runtime,
-> so write the resolved form. For pnpm: `pnpm dlx lint-staged`, then
+> so write the resolved form. For pnpm: `pnpm exec lint-staged`, then
 > `pnpm run type-check && pnpm run lint`. For npm: `npx lint-staged`, then
 > `npm run type-check && npm run lint`.
 
@@ -386,12 +381,12 @@ word alone — review the diff.
 - [ ] Detect package manager (lockfile / `packageManager` field; ask if none)
 - [ ] Decide linter (oxlint preferred; ask if eslint present)
 - [ ] Decide formatter (oxfmt preferred; ask if prettier present)
-- [ ] `<install> oxlint oxfmt husky lint-staged knip`
-- [ ] Add `lint` / `format` / `format:check` / `type-check` / `unused-code` / `prepare` scripts
+- [ ] `<install> oxlint oxfmt husky lint-staged` (plus `knip` if included)
+- [ ] Add `lint` / `format` / `format:check` / `type-check` / `prepare` scripts (plus `unused-code` if knip is included)
 - [ ] Add `.oxfmtrc.json` (reconcile with existing code style)
 - [ ] Add `.oxlintrc.json` (reconcile rules + ignore paths with project)
-- [ ] `<dlx> husky init`
-- [ ] Write `.husky/pre-commit` → `<dlx> lint-staged`
+- [ ] `<exec> husky init`
+- [ ] Write `.husky/pre-commit` → `<exec> lint-staged`
 - [ ] Write `.husky/pre-push` → `<run> type-check && <run> lint`
 - [ ] Add `.lintstagedrc.json`
 - [ ] (optional) Add `knip.json`; run `<run> unused-code` to find dead code
