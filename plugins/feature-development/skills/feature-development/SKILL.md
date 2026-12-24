@@ -218,6 +218,8 @@ assertions, and who implements. The default, *Solo AI*, needs only this loop:
 4. Run the test, then the full suite, and fix production code until both are green.
 5. Checkpoint-commit, and repeat.
 
+Switch modes only between test cycles.
+
 **Invariant across all modes: exactly one test at a time.** Never generate 2–10 tests
 up front. One failing test → implement → green → commit → next test.
 
@@ -251,8 +253,11 @@ the reproduction steps before writing any fix.
 
 **What to defer to a human:**
 - Calling the escape hatch: if test-first genuinely doesn't fit (pure UI spike, throwaway
-  exploration, or a layer with no test harness where building one exceeds this change), say so explicitly and switch to the agentic manual testing path from Phase 5.
-  Never write fake always-passing tests. Never skip verification.
+  exploration, or a layer with no test harness where building one exceeds this change), say
+  so explicitly and switch to the agentic manual testing path from Phase 5. Use it for that
+  one criterion only, then return to the loop. A thin new test harness is usually better
+  than skipping the test, and a test that is only inconvenient to write is no reason. Never
+  write fake always-passing tests. Never skip verification.
 - In Assert-in-the-loop and Ping-pong modes: the human writes the parts that encode what
   correctness means. The agent implements; the human judges.
 

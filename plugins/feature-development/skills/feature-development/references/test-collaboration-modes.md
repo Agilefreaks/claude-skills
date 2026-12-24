@@ -92,7 +92,8 @@ START
                   │                                    Do not touch production code.
                   │                                    Return to [2].
                   │
-                  └── Assertion failure ──► GENUINE RED confirmed. Continue to [4].
+                  └── Assertion failure, or an unexpected error from production code
+                      ──► GENUINE RED confirmed. Continue to [4].
     ▼
 [4] Implement the minimum production code to make the test pass
     │  Minimum means: the smallest change that turns this specific test green.
