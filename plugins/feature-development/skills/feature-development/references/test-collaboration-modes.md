@@ -1,10 +1,9 @@
 # Test Collaboration Modes
 
 This reference defines the complete state machine for each of the three test collaboration
-modes available in the `feature-development` skill. SKILL.md's Setup section introduces the
-modes so the user can pick one, and Phase 4 summarizes only the *Solo AI* default; for
-*Assert-in-the-loop* and *Ping-pong* this file is the operational source of truth. Read it
-before the first test.
+modes available in the `feature-development` skill. Phase 4 of SKILL.md carries the *Solo AI*
+loop on its own; for *Assert-in-the-loop* and *Ping-pong* this file is the operational source
+of truth. Read it before the first test in either of those modes.
 
 ## Contents
 
@@ -93,7 +92,8 @@ START
                   │                                    Do not touch production code.
                   │                                    Return to [2].
                   │
-                  └── Assertion failure ──► GENUINE RED confirmed. Continue to [4].
+                  └── Assertion failure, or an unexpected error from production code
+                      ──► GENUINE RED confirmed. Continue to [4].
     ▼
 [4] Implement the minimum production code to make the test pass
     │  Minimum means: the smallest change that turns this specific test green.
@@ -316,9 +316,10 @@ the agent writing the assertion. The human must write it.
 
 ## Mode 3: Ping-pong pairing
 
-Alternating authorship: human and agent take turns holding the implementation pen. The
-human always writes the test that defines what is correct; the agent always implements
-to make the current test pass and writes the next test to keep the momentum going.
+Alternating authorship: human and agent take turns holding the implementation pen.
+Whoever writes a failing test hands it to the other to make it pass, and that implementer
+writes the next one. The human writes the first test and stays authoritative on what is
+correct, so they may revise any test the agent wrote before implementing it.
 
 ### Ping-pong state machine
 
@@ -429,39 +430,8 @@ governed by the **Commit granularity** choice made in Setup:
 
 ### Reshaping checkpoints (Checkpoint + curate only)
 
-Use non-interactive git only — `git rebase -i` requires a TTY and editor; an agent cannot
-drive it reliably.
-
-**Recipe:**
-```bash
-# 1. Find the merge-base (where the feature branch diverged from the base branch)
-git merge-base <base-branch> HEAD
-
-# 2. Un-commit all checkpoints and unstage them (changes preserved in the working tree)
-git reset <merge-base-hash>
-
-# 3. Re-commit as logical groups (one commit per behaviour cluster)
-git add <paths-for-group-1>
-git commit -m "…"
-
-git add <paths-for-group-2>
-git commit -m "…"
-# … and so on
-```
-
-**Granularity limits:**
-- **Path-level grouping** (`git add <paths>`) — reliable non-interactively; use this.
-- **Hunk-level splitting** (one file contributing to two logical commits) — requires
-  `git add -p`; defer to the human if needed.
-
-**Hard rules:**
-- **Curate before the first push.** Reshaping rewrites local history — run this recipe before
-  the branch is pushed. If checkpoints were already pushed, the rule below applies.
-- Never rewrite history that is already pushed or shared. Reshape only local, un-pushed
-  checkpoints. If the branch was already pushed, do not force-push without explicit human
-  approval.
-- Commit message format follows the project's convention — this reference does not prescribe
-  one.
+The reshaping steps and their rules (non-interactive git only, reshape before the first push,
+never rewrite pushed history) are in Phase 6 of SKILL.md.
 
 ---
 

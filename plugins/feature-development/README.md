@@ -18,7 +18,7 @@ The skill encodes a complete feature development workflow:
 |-------|-------------|
 | **Frame** | Read the ticket/spec/bug report; write acceptance criteria (or defect report: reproduction + expected vs actual) before touching code |
 | **Explore & Baseline** | Exploration sized to the unknown — parallel Explore subagents for a wide surface, direct reads for a handful of files; root-cause analysis for bugs; run the full suite to establish a green baseline |
-| **Plan** | Implementation steps as red/green pairs (Prove → Implement); for bugs, first pair is the regression test; branch created; hard human checkpoint |
+| **Plan** | Implementation steps as red/green pairs (Prove → Implement); for bugs, first pair is the regression test; hard human checkpoint; then the branch is created |
 | **Implement** | Test-first entry gate; test-first loop (one test at a time); follows project testing strategy; checkpoint commits |
 | **Verify** | Full suite + agent drives the running app against acceptance criteria |
 | **Hand Off** | Curate checkpoints into logical commits; linear walkthrough; self-review before presenting |
@@ -110,7 +110,7 @@ work ticket AF-412
 ```
 
 The skill walks through all seven phases, pausing for your explicit approval before
-implementing (Phase 3 checkpoint), before merging (Phase 6 hand-off), and before writing
+implementing (Phase 3 checkpoint), before reshaping commits (Phase 6 hand-off), and before writing
 anything a recurring correction earned (Phase 7 compound — usually nothing to approve).
 
 ## Extension points

@@ -10,10 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **code-review** (1.5.0 → 1.5.1) — Setup and README no longer quote a stale price ratio for Fable, or claim it runs more classifiers than Opus.
+- **feature-development** (0.5.0 → 0.5.1) — the branch is created after plan approval, not inside plan mode; a baseline that plan mode cannot run is run right after approval; the ping-pong introduction matches its state machine; the README no longer mentions a merge the skill never does.
 
 ### Changed
 
 - **code-review** (1.5.0 → 1.5.1) — Lower load per run: Setup moved to `references/setup.md`, independent context is fetched in one turn, and this repo's review workflow cancels superseded runs. Quality not checked.
+- **feature-development** (0.5.0 → 0.5.1) — Lower load per run: Setup moved to `references/setup.md`, Solo AI no longer reads the collaboration-modes reference, the baseline suite runs while code is read, and the history-reshaping recipe is stated once. Quality not checked.
 
 ## [1.10.0] - 2026-10-02
 
