@@ -17,7 +17,7 @@ This skill is the conventions bible for projects scaffolded by `android-project-
 ## How to use this skill
 
 - Re-read the relevant section rather than working from memory. The sections most often skimmed — the hard rules for convention plugins, the Screen/ScreenContent contract, Compose authoring — are the ones that produce silent build failures when approximated.
-- Most sections point at a file under `references/` for the verbatim shape. Read the reference before generating the file; the section here tells you *what* and *why*, the reference tells you exactly *how*.
+- Most sections point at a file under `references/` for the verbatim shape. Read the reference before generating the file; the section here tells you *what* and *why*, the reference tells you exactly *how*. When you are about to generate several files, read all the references they need in one turn.
 - Don't invent new patterns. The canonical shapes here are the source of truth, and inline duplication is deliberate where you might reach for a helper.
 - **What to defer to a human:** anything genuinely undefined here. This skill describes what good looks like for a scaffolded project; it cannot tell you whether a convention suits a product decision the user has not made yet. Ask rather than inventing a new convention, and say plainly which part of a generated file you were unable to ground in this reference.
 
@@ -442,7 +442,7 @@ Mirror density buckets (`drawable-nodpi`, `drawable-sw600dp-*-nodpi`) under the 
 
 ## Version-lookup sources
 
-When resolving dependency versions, resolve the **latest stable** version for each library. **Skip alpha / beta / rc / SNAPSHOT releases** unless the user explicitly opted into pre-release for that specific library. Sources, in priority order:
+When resolving dependency versions, resolve the **latest stable** version for each library. **Skip alpha / beta / rc / SNAPSHOT releases** unless the user explicitly opted into pre-release for that specific library. Resolve anything published as a Maven artifact or Gradle plugin with the command below the table. The pages in the table are for release notes, compatibility questions, and whatever the command can't answer.
 
 | Library family | Primary source | Notes |
 |---|---|---|
@@ -467,7 +467,22 @@ When resolving dependency versions, resolve the **latest stable** version for ea
 | Mockito-Kotlin | `https://github.com/mockito/mockito-kotlin/releases` | |
 | foojay-resolver | Gradle Plugin Portal: `https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention` | |
 
-**How to resolve:** prefer `WebSearch` for "latest stable <lib>" queries, then `WebFetch` the GitHub releases page to confirm. For Maven artifacts, `https://search.maven.org/solrsearch/select?q=g:<group>+AND+a:<artifact>&core=gav&rows=20&wt=json` returns versions sorted by recency. Always pin the resolved versions in the catalog — never use `+` or dynamic versions.
+**How to resolve:** look up every Maven artifact and Gradle plugin in one command, one URL per library:
+
+```bash
+gm=https://dl.google.com/android/maven2 mc=https://repo1.maven.org/maven2 gp=https://plugins.gradle.org/m2
+for u in \
+  $gm/com/android/tools/build/gradle \
+  $mc/io/insert-koin/koin-core \
+  $gp/com/diffplug/spotless/com.diffplug.spotless.gradle.plugin
+do
+  v=$(curl -fsSL -m 20 "$u/maven-metadata.xml" | grep -o '<version>[^<]*' | cut -d'>' -f2 |
+      grep -viE 'alpha|beta|rc|snapshot|eap|dev|-M[0-9]' | sort -V | tail -1)
+  echo "${u##*/} ${v:-LOOKUP-FAILED}"
+done
+```
+
+The path is the group with dots as slashes, then the artifact; a plugin's path is its id as slashes, then `<id>.gradle.plugin`. AndroidX, Compose, AGP and Google plugins are on `gm`, most libraries on `mc`, other plugins on `gp`. Use `WebSearch`, then `WebFetch`, for Gradle itself and for any `LOOKUP-FAILED`. Always pin the resolved versions in the catalog — never use `+` or dynamic versions.
 
 ## Naming conventions
 
