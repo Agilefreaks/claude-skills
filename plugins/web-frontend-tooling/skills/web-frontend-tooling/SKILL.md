@@ -119,8 +119,8 @@ numbers below are a reference snapshot:
 }
 ```
 
-Once the choices are made, write the files in Steps 3–7 in one turn: they do not depend on
-each other. Run `husky init` (Step 6) before writing the hook files.
+Once the choices are made, run `husky init` (Step 6) first, because it also edits
+`package.json`. Then write the files in Steps 3–7 in one turn.
 
 ---
 
