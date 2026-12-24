@@ -392,7 +392,7 @@ If `spotlessCheck` fails, run `./gradlew spotlessApply` and re-stage.
 
 3. **`references/project-architecture.md`** — captures the module inventory, MVI base type signatures, navigation map, network/persistence stack, Koin module conventions, theme tokens. Generate from the audit's findings — this is the file that "knows" what this specific project looks like.
 
-4. **`references/compose-authoring.md`** — copy `android-project-starter:conventions §Compose authoring rules` (the body, not just the pointer) — adapt by substituting `<Project>` / `<root-pkg>` and example file paths to match this project. Remove the TV section if mobile-only.
+4. **`references/compose-authoring.md`** — `cp` the conventions skill's `references/compose-authoring.md` into place (don't write it out yourself), then adapt it with targeted edits: substituting `<Project>` / `<root-pkg>` and example file paths to match this project. Remove the TV section if mobile-only.
 
 5. **If the skills already exist** (e.g. from a previous aligner run or hand-written) — **diff first, ask before overwriting**. Hand-edited skills are a feature, not a bug — respect them. Show the diff; the user picks "apply", "merge", or "skip".
 
