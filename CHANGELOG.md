@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **code-review** (1.5.0 → 1.5.1) — Lower load per run: Setup moved to `references/setup.md`, independent context is fetched in one turn, and this repo's review workflow cancels superseded runs. Quality not checked.
 - **feature-development** (0.5.0 → 0.5.1) — Lower load per run: Setup moved to `references/setup.md`, Solo AI no longer reads the collaboration-modes reference, the baseline suite runs while code is read, and the history-reshaping recipe is stated once. Quality not checked.
 - **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: Maven and Gradle plugin versions are resolved with one command instead of a web search and fetch per library, and references are read in one turn. Quality not checked.
+- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: conventions load after the questions, verification output goes to logs, the warning sweep reuses those logs and reports (now covering feature modules), and the generated reference files are copied instead of rewritten. Quality not checked.
 
 ## [1.10.0] - 2026-10-02
 
