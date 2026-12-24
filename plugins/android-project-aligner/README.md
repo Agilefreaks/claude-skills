@@ -83,13 +83,17 @@ Outputs a written **gap report**: one line per finding, with severity (blocker /
 
 The planner converts the gap report into an **ordered migration plan**. Phases run in dependency order so each one stays buildable:
 
-1. **Foundation** — version catalog consolidation, AGP/Kotlin alignment, `build-logic/convention/` scaffold + 9 convention plugins
-2. **Core modules** — `core/common` (MVI base), `core/model`, `core/testing`, `core/designsystem-*`, `core/ui-*`, `core/data` (env config + dev-tools if `qa`/`prod` flavors are being added)
-3. **Feature module split** — for each feature, split `feature/<x>/` into `feature/<x>/{data, ui-mobile, ui-tv?}`; normalize Screen/ScreenContent
-4. **App wiring** — `app-mobile` (and `app-tv` if applicable) — apply convention plugins, restructure DI, ensure no `:feature:<x>:data` dependency leaks
-5. **Quality + CI** — Spotless, detekt, lint config, GitHub Actions, Dependabot
-6. **Operational** — `qa`/`prod` flavors, env config + dev-tools, theming normalization
-7. **Project-local skills** — generate / update `.claude/skills/<project>-android-planner` and `<project>-android-implementer`
+1. **Foundation: catalog + build-logic** — version catalog consolidation, `build-logic/convention/` scaffold + convention plugins
+2. **Foundation: gradle.properties + wrapper** — AGP/Kotlin alignment, legacy key removal
+3. **Core: common + testing** — `core/common` (MVI base), `core/testing`
+4. **Core: designsystem + ui** — `core/designsystem-*`, `core/ui-*`
+5. **Core: data + env + dev-tools** — only if `qa`/`prod` flavors are being added
+6. **Feature split** — `feature/<x>/` into `feature/<x>/{data, ui-mobile, ui-tv?}`
+7. **Feature normalize** — Screen/ScreenContent split, previews, repository encapsulation
+8. **App wiring** — convention plugins and DI in `app-mobile` (and `app-tv`), no `:feature:<x>:data` dependency leaks
+9. **Quality + CI** — Spotless, detekt, lint config, GitHub Actions, Dependabot
+10. **Tests** — test dispatcher, Robolectric config, missing ViewModel and ScreenContent tests
+11. **Project-local skills** — generate / update `.claude/skills/<project>-android-planner` and `<project>-android-implementer`
 
 You'll see the plan as a numbered list with file-level changes per phase. You can:
 

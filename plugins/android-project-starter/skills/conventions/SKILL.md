@@ -17,7 +17,7 @@ This skill is the conventions bible for projects scaffolded by `android-project-
 ## How to use this skill
 
 - Re-read the relevant section rather than working from memory. The sections most often skimmed — the hard rules for convention plugins, the Screen/ScreenContent contract, Compose authoring — are the ones that produce silent build failures when approximated.
-- Most sections point at a file under `references/` for the verbatim shape. Read the reference before generating the file; the section here tells you *what* and *why*, the reference tells you exactly *how*.
+- Most sections point at a file under `references/` for the verbatim shape. Read the reference before generating the file; the section here tells you *what* and *why*, the reference tells you exactly *how*. When you are about to generate several files, read all the references they need in one turn.
 - Don't invent new patterns. The canonical shapes here are the source of truth, and inline duplication is deliberate where you might reach for a helper.
 - **What to defer to a human:** anything genuinely undefined here. This skill describes what good looks like for a scaffolded project; it cannot tell you whether a convention suits a product decision the user has not made yet. Ask rather than inventing a new convention, and say plainly which part of a generated file you were unable to ground in this reference.
 
@@ -70,7 +70,7 @@ A scaffolded project always has this shape at the root:
 - `feature/<feature>/data/` exists for every feature, even if it just exposes a `Module.kt` with a stub repository. Don't merge data into the ui module.
 - TV modules (`app-tv`, `core/designsystem-tv`, `core/ui-tv`, `feature/<x>/ui-tv`) only exist if the user picked TV at wizard time.
 - `core/designsystem-base` holds the parts shared between mobile and TV (color tokens, typography tokens, spacing). The `-mobile` and `-tv` variants hold form-factor-specific components.
-- If only mobile is picked, drop the `-base` suffix and put everything in `core/designsystem` + `core/ui`. The split adds noise when there's only one form factor.
+- If only mobile is picked, drop the `-base` suffix and put the design system in `core/designsystem` and the shared composables in `core/ui-mobile`. The split adds noise when there's only one form factor.
 
 ## The 9 convention plugins
 
@@ -95,7 +95,7 @@ These are non-negotiable. Diverging from them produces silent build failures on 
    └── <project>/android/buildlogic/
        └── ProjectExtensions.kt                      # package <project>.android.buildlogic
    ```
-   **DO NOT** invent helper files (`AndroidCommon.kt`, `AndroidConfig.kt`, `KotlinExtensions.kt`, etc.) to share code between plugins. Even when Application and Library plugins look like they share configuration, **inline the duplication**. The extraction has burned every project that tried it because of the AGP 9 type-system issue described below.
+   **DO NOT** invent helper files (`AndroidCommon.kt`, `AndroidConfig.kt`, `KotlinExtensions.kt`, etc.) to share code between plugins. Even when Application and Library plugins look like they share configuration, **inline the duplication**. Extracting it fails because of the AGP 9 type-system issue described below.
 
 2. **No `package` declaration on the 9 plugin classes.** They go in the default (root) package — the plugin id resolution in Gradle relies on top-level class names. `ProjectExtensions.kt` is the **only exception**: it declares `package <project>.android.buildlogic` and lives in a matching subdirectory. Every plugin that uses the catalog adds `import <project>.android.buildlogic.libs` near the top so calls like `libs.findLibrary("…")` and `libs.findVersion("…")` resolve to our `VersionCatalog` accessor, not Gradle's auto-generated `Project.libs: LibrariesForLibs` (which would otherwise collide and cause "Overload resolution ambiguity" or silent wrong-symbol pick).
 
@@ -107,9 +107,9 @@ These are non-negotiable. Diverging from them produces silent build failures on 
 
 | Plugin id | Class | What it does |
 |---|---|---|
-| `<project>.android.application` | `AndroidApplicationConventionPlugin` | Applies `com.android.application` + `kotlin.android`, configures `compileSdk`/`minSdk`/`targetSdk` from the catalog, sets Java 21 source/target. |
+| `<project>.android.application` | `AndroidApplicationConventionPlugin` | Applies `com.android.application` (plus `kotlin.android` only below AGP 9.2, see the version table), configures `compileSdk`/`minSdk`/`targetSdk` from the catalog, sets Java 21 source/target. |
 | `<project>.android.application.compose` | `AndroidApplicationComposeConventionPlugin` | Applies the Compose compiler plugin, enables `buildFeatures.compose`, adds the Compose BOM + ui/material3/tooling/test deps to an application module. |
-| `<project>.android.library` | `AndroidLibraryConventionPlugin` | Applies `com.android.library` + `kotlin.android`, configures `compileSdk`/`minSdk`, Java 21, and adds the standard library deps (coroutines, serialization, koin-core) plus the test stack (junit, mockito-kotlin, truth, coroutines-test, turbine) and a `testImplementation(project(":core:testing"))` for every library except `:core:testing` itself. |
+| `<project>.android.library` | `AndroidLibraryConventionPlugin` | Applies `com.android.library` (plus `kotlin.android` only below AGP 9.2, see the version table), configures `compileSdk`/`minSdk`, Java 21, and adds the standard library deps (coroutines, serialization, koin-core) plus the test stack (junit, mockito-kotlin, truth, coroutines-test, turbine) and a `testImplementation(project(":core:testing"))` for every library except `:core:testing` itself. |
 | `<project>.android.library.compose` | `AndroidLibraryComposeConventionPlugin` | Applies the Compose compiler plugin, enables `buildFeatures.compose`, adds the Compose BOM + ui/tooling/test deps to a library module. |
 | `<project>.android.feature` | `AndroidFeatureConventionPlugin` | The aggregator for feature ui modules. Applies `<project>.android.library` + `<project>.android.library.compose` + `<project>.android.lint`, plus the feature-extra deps: `lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`, `navigation3-runtime`, `kotlinx-collections-immutable`, `koin-androidx-compose`. Every `feature/<x>/ui-mobile` module applies just this one plugin. |
 | `<project>.android.flavors` | `AndroidFlavorsConventionPlugin` | Adds the `env` product-flavor dimension with `qa` (default) and `prod`. Applied **only** to `app-mobile`, `app-tv`, and `core/data` — feature modules and other core modules do not flavor. Detects whether the target is an Application or Library and configures the correct extension. Emits `BuildConfig.IS_QA` (boolean) and `BuildConfig.API_BASE_URL` (String) on every variant. |
@@ -323,7 +323,7 @@ Key non-obvious rules so this skill stays self-contained:
 - The literal Staging/Prod URLs in `environmentModule` must match the values the wizard wrote into `gradle.properties` (`<project>.qaApiBaseUrl`, `<project>.prodApiBaseUrl`). Source-of-truth for both is the wizard.
 - The broadcast action is `<applicationId>.OPEN_DEV_TOOLS` and the receiver is registered `RECEIVER_NOT_EXPORTED` — other apps cannot deliver it. The CLI trigger is `adb shell am broadcast -a <applicationId>.OPEN_DEV_TOOLS -p <applicationId>`.
 - `DevToolsHost(enabled = false)` is a zero-cost passthrough — prod builds do not register the receiver, do not subscribe to the accelerometer, and do not mount the dialog. Always gate via `BuildConfig.IS_QA`, never via a runtime flag.
-- For **mobile + TV projects**, lift the reusable composables (`DevToolsBroadcastListener`, `EnvSelectorDialog`, `ShakeListener`) into a `core/ui-base` module so `core/ui-tv` doesn't depend on `core/ui-mobile`. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
+- For **mobile + TV projects**, lift the reusable composables (`DevToolsBroadcastListener`, `EnvSelectorDialog`) into a `core/ui-base` module so `core/ui-tv` doesn't depend on `core/ui-mobile`. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
 ## libs.versions.toml structure
 
 Single catalog file at `gradle/libs.versions.toml`. Sections:
@@ -335,7 +335,7 @@ Single catalog file at `gradle/libs.versions.toml`. Sections:
    ```toml
    <project>-android-application = { id = "<project>.android.application", version = "unspecified" }
    <project>-android-library     = { id = "<project>.android.library", version = "unspecified" }
-   # ... etc for all 8
+   # ... etc for all 9 (8 without Room)
    ```
 
    And the third-party plugins use `version.ref`:
@@ -442,32 +442,7 @@ Mirror density buckets (`drawable-nodpi`, `drawable-sw600dp-*-nodpi`) under the 
 
 ## Version-lookup sources
 
-When resolving dependency versions, resolve the **latest stable** version for each library. **Skip alpha / beta / rc / SNAPSHOT releases** unless the user explicitly opted into pre-release for that specific library. Sources, in priority order:
-
-| Library family | Primary source | Notes |
-|---|---|---|
-| AGP (Android Gradle Plugin) | `https://developer.android.com/build/releases/gradle-plugin` | Or `mvnrepository.com/artifact/com.android.tools.build/gradle` |
-| Kotlin | `https://kotlinlang.org/docs/releases.html` | Or `github.com/JetBrains/kotlin/releases` |
-| KSP | `https://github.com/google/ksp/releases` | KSP version must match the Kotlin major.minor; format is `<kotlin>-<ksp>` |
-| Compose BOM | `https://developer.android.com/jetpack/compose/bom/bom-mapping` | Use the BOM, not individual compose libs |
-| AndroidX libraries (core-ktx, lifecycle, activity, navigation3, datastore, room, security-crypto, browser) | `https://developer.android.com/jetpack/androidx/versions` | Each lib has its own page; check release notes for breaking changes |
-| Kotlinx (coroutines, serialization, collections-immutable) | `https://github.com/Kotlin/kotlinx.coroutines/releases` etc. | Stable releases only |
-| Koin | `https://github.com/InsertKoinIO/koin/releases` | Match `koin-core`, `koin-android`, `koin-androidx-compose`, `koin-test-junit4` to the same version |
-| Retrofit / OkHttp | `https://github.com/square/retrofit/releases` / `https://github.com/square/okhttp/releases` | |
-| Apollo | `https://github.com/apollographql/apollo-kotlin/releases` | |
-| Coil 3 | `https://github.com/coil-kt/coil/releases` | Use the `coil3` artifacts (`io.coil-kt.coil3`) |
-| Moshi | `https://github.com/square/moshi/releases` | |
-| Firebase BOM | `https://firebase.google.com/support/release-notes/android` | BOM pins all firebase libs |
-| google-services / crashlytics plugins | `https://developers.google.com/android/guides/google-services-plugin` / Gradle Plugin Portal | |
-| Spotless | `https://github.com/diffplug/spotless/releases` | |
-| ktlint | `https://github.com/pinterest/ktlint/releases` | |
-| detekt | `https://github.com/detekt/detekt/releases` | |
-| Robolectric | `https://github.com/robolectric/robolectric/releases` | Match `robolectric.properties` sdk to the host android version |
-| Turbine | `https://github.com/cashapp/turbine/releases` | |
-| Mockito-Kotlin | `https://github.com/mockito/mockito-kotlin/releases` | |
-| foojay-resolver | Gradle Plugin Portal: `https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention` | |
-
-**How to resolve:** prefer `WebSearch` for "latest stable <lib>" queries, then `WebFetch` the GitHub releases page to confirm. For Maven artifacts, `https://search.maven.org/solrsearch/select?q=g:<group>+AND+a:<artifact>&core=gav&rows=20&wt=json` returns versions sorted by recency. Always pin the resolved versions in the catalog — never use `+` or dynamic versions.
+**Read `references/version-lookup.md`** before resolving any dependency version. Latest stable only; it holds the batched lookup command and the source page for each library family.
 
 ## Naming conventions
 
@@ -475,7 +450,7 @@ When resolving dependency versions, resolve the **latest stable** version for ea
 - **Project class prefix** (PascalCase): `Acme`, `SuperApp`, `MyStore` — used for `<Project>Theme`, `<Project>Previews`, `<Project>Application`, color tokens, etc.
 - **Root package** (user-supplied, dot-separated): `com.acme.android`, `com.example.superapp`
 - **Convention plugin id prefix**: lowercase project name with hyphens stripped: `acme.android.application`, `superapp.android.application`
-- **Module namespaces**: `<root-pkg>.feature.<feature>.ui`, `<root-pkg>.feature.<feature>.data`, `<root-pkg>.core.common`, etc.
+- **Module namespaces**: `<root-pkg>.feature.<feature>.ui.mobile` / `.ui.tv`, `<root-pkg>.feature.<feature>.data`, `<root-pkg>.core.common`, etc.
 
 ## Quality gates (every commit boundary)
 

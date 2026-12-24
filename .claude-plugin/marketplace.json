@@ -37,7 +37,7 @@
       "name": "android-project-starter",
       "source": "./plugins/android-project-starter",
       "description": "Wizard-driven scaffolder for Android projects using a multi-module MVI + Compose + Koin architecture. Generates build-logic, core, feature modules, version catalog, navigation, DI, tooling (Spotless/detekt), CI, and project-local Claude skills.",
-      "version": "0.4.0",
+      "version": "0.4.2",
       "author": {
         "name": "Denis Coman"
       },
@@ -48,7 +48,7 @@
       "name": "android-project-aligner",
       "source": "./plugins/android-project-aligner",
       "description": "Audits an existing Android project against the android-project-starter conventions, produces a phased migration plan, and applies it on a fresh git branch with build verification at every step. Companion to android-project-starter for brownfield codebases. Also generates the project-local <project>-android-planner and <project>-android-implementer skills.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": {
         "name": "Denis Coman"
       },

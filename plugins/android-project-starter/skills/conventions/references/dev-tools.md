@@ -162,6 +162,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import kotlin.math.sqrt
@@ -214,6 +215,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
@@ -381,7 +383,7 @@ fun DevToolsHost(enabled: Boolean, content: @Composable () -> Unit) {
 }
 ```
 
-For **mobile + TV projects**, lift the reusable pieces (`DevToolsBroadcastListener`, `EnvSelectorDialog`, `ShakeListener`) into a `core/ui-base/` module (sibling to `core/designsystem-base`) so both `core/ui-mobile` and `core/ui-tv` can depend on it without `ui-tv` reaching across into `ui-mobile`. Mobile + TV `DevToolsHost.kt` files then live in their respective ui modules and pull the shared composables from `core/ui-base`.
+For **mobile + TV projects**, lift the reusable pieces (`DevToolsBroadcastListener`, `EnvSelectorDialog`) into a `core/ui-base/` module (sibling to `core/designsystem-base`) so both `core/ui-mobile` and `core/ui-tv` can depend on it without `ui-tv` reaching across into `ui-mobile`. Mobile + TV `DevToolsHost.kt` files then live in their respective ui modules and pull the shared composables from `core/ui-base`. The lifted files take the package `<root-pkg>.core.ui.base.dev`, not the `core.ui.mobile.dev` shown in their code blocks, and both `DevToolsHost.kt` files import them from there.
 
 For **mobile-only projects**, drop the `-base` split entirely and keep everything under `core/ui-mobile/dev/` — no extra module is worth the noise.
 

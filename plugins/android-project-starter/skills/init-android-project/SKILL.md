@@ -24,11 +24,11 @@ These apply to every step below, for the whole run.
 - **Never overwrite an existing file without asking.** Bail in Step 0 if cwd looks like an existing project.
 - **Commit only the scaffold, only after verification passes.** `git init` + `git add .` + `git commit -m "setup architecture"` runs in Step 12, after the build-success gate is green. Don't commit before verification. Don't push — never run `git push`, never set a remote.
 - **Never `--no-verify`.** If a pre-commit hook fails, fix the root cause (usually `spotlessApply`) and re-stage. Bypassing the hook lands a broken state in source control.
-- **Never modify files outside cwd.**
+- **Never modify files outside cwd.** The one exception is the temporary log directory in Step 11.3.
 - **Never invent helpers in build-logic.** Use exactly the 9 (or 8) plugin classes the conventions skill names. Inline duplication is the right call.
 - **Never use `CommonExtension`.** Each plugin configures its own `ApplicationExtension` or `LibraryExtension`.
 - **Never declare a `package`** on convention plugin classes — they live in the default package.
-- **Don't skip the build-success gate.** Step 11 is not optional. The user has been burned by half-broken scaffolds; the verification cycle is the contract.
+- **Don't skip the build-success gate.** Step 11 is not optional. A half-broken scaffold costs the user more to debug than the gate costs to run; the verification cycle is the contract.
 - **If a step fails 5 times**, stop, report what's failing, and let the user decide whether to retry or abort. Don't keep churning.
 - **Refuse to commit if the working tree contains sensitive or generated files** that the `.gitignore` should have caught (e.g. `local.properties`, `**/build/`, `*.keystore`). Fix the ignore, re-stage, then commit.
 
@@ -47,9 +47,9 @@ The step labels below (e.g. "Step 2 — Targets + SDK") are **rounds** in the se
 
 ---
 
-## Step 0 — Load conventions and pre-flight
+## Step 0 — Pre-flight
 
-1. **Load the conventions skill** (`android-project-starter:conventions`). It is the source of truth for module layout, MVI shape, build-logic plugins, theming, tests, version-lookup sources, and tooling defaults. **Every file you generate must match the canonical shapes shown there.** The conventions skill calls out specific traps (CommonExtension, helper files, package declarations) — follow those rules literally.
+1. **Check that the conventions skill is available** (`android-project-starter:conventions`). Don't load it yet: the questions don't need it, and Step 9 loads it.
 
 2. **Confirm output directory and emptiness:**
    - Run `pwd` to confirm cwd.
@@ -57,7 +57,7 @@ The step labels below (e.g. "Step 2 — Targets + SDK") are **rounds** in the se
    - If the directory is non-empty *and* contains files that suggest an existing project (`build.gradle`, `build.gradle.kts`, `settings.gradle*`, `gradle.properties`, `gradle/`, `app/`, `app-*/`, `core/`, `feature/`, `.git/` with content beyond a fresh init), **stop and ask the user** whether to (a) scaffold somewhere else, (b) cancel, or (c) proceed anyway (dangerous). Never overwrite a populated project without explicit confirmation.
    - An empty directory or one with only `.git/`, `.idea/`, `README.md`, or `.DS_Store` is fine — proceed.
 
-3. **Greeting:** tell the user briefly what's about to happen — "I'll ask ~22 questions one at a time, resolve the latest stable versions in parallel, generate the project, then run `./gradlew help`, `assembleDebug`, `lint`, and `test` to verify. Total time ~10–15 minutes. Every project gets `qa` (default) and `prod` product flavors and a shake/broadcast dev dialog for switching API base URL on qa builds."
+3. **Greeting:** tell the user briefly what's about to happen — "I'll ask ~22 questions one at a time, resolve the latest stable versions in parallel, generate the project, then verify the build with six Gradle runs (configuration, dependencies, qa compile, prod compile, test compile, then formatting, static analysis, lint and tests). Total time ~10–15 minutes. Every project gets `qa` (default) and `prod` product flavors and a shake/broadcast dev dialog for switching API base URL on qa builds."
 
 ## Step 1 — Identity round (plain-text, one question per message)
 
@@ -77,8 +77,6 @@ Echo the derived values so the user can correct typos before proceeding to Step 
 
 ## Step 2 — Targets + SDK (four separate AskUserQuestion calls)
 
-Send each as its own `AskUserQuestion` call with exactly one item in `questions`. Do not batch.
-
 1. **Platforms** — Mobile only (recommended) / Mobile + TV / TV only
 2. **minSdk** — 24 (Android 7) / 26 (Android 8) / 28 (Android 9) / 21 (Android 5)
 3. **compileSdk / targetSdk** — 36 (latest, recommended) / 35 / 34
@@ -86,7 +84,7 @@ Send each as its own `AskUserQuestion` call with exactly one item in `questions`
 
 ## Step 3 — Architecture (four separate AskUserQuestion calls)
 
-One call per question, in order:
+In order:
 
 1. **Network** — Retrofit + Moshi / Apollo (GraphQL) / Both / None
 2. **Persistence** — Room + DataStore / Room only / DataStore only / None
@@ -95,7 +93,7 @@ One call per question, in order:
 
 ## Step 4 — Cross-cutting (three separate AskUserQuestion calls)
 
-One call per question. Question 2 (Analytics) is skipped only when the user picked Firebase Analytics in question 1; if so, say so out loud ("Skipping analytics question — Firebase Analytics already picked.") rather than silently moving on.
+Question 2 (Analytics) is skipped only when the user picked Firebase Analytics in question 1; if so, say so out loud ("Skipping analytics question — Firebase Analytics already picked.") rather than silently moving on.
 
 1. **Firebase bundle** (multiSelect) — Crashlytics / Analytics / Messaging / Remote Config / None of these
 2. **Analytics** (skip if Firebase Analytics already picked above) — Mixpanel / Amplitude / None
@@ -114,7 +112,7 @@ Write the answers verbatim into `gradle.properties` as `<project>.qaApiBaseUrl=.
 
 ## Step 5 — UI defaults (four separate AskUserQuestion calls)
 
-One call per question, in order:
+In order:
 
 1. **Theme** — Material 3 + dynamic color / Material 3 (custom colors only) / Material 2
 2. **Dark mode** — Follow system / Always on / Always off
@@ -123,7 +121,7 @@ One call per question, in order:
 
 ## Step 6 — Tooling (four separate AskUserQuestion calls)
 
-One call per question, in order:
+In order:
 
 1. **Screenshot tests** — None (default) / Roborazzi / Paparazzi
 2. **CI** — GitHub Actions full (build + lint + spotless + detekt + test) / Build only / None
@@ -149,7 +147,9 @@ Print a concise summary of all answers (~15 lines). Ask the user to confirm befo
 
 ## Step 9 — Resolve latest versions
 
-Use `WebSearch` and `WebFetch` per the **Version-lookup sources** section in the conventions skill. **Latest stable only — skip alpha/beta/rc/SNAPSHOT/M*/eap/dev.** Resolve in parallel batches; total time should be under a minute.
+**Load the conventions skill now** (`android-project-starter:conventions`). It is the source of truth for module layout, MVI shape, build-logic plugins, theming, tests, version-lookup sources, and tooling defaults. **Every file you generate must match the canonical shapes shown there.** It calls out specific traps (CommonExtension, helper files, package declarations) — follow those rules literally.
+
+Then resolve versions as its **Version-lookup sources** section describes: one batched command for Maven artifacts and Gradle plugins, `WebSearch` and `WebFetch` for the rest. **Latest stable only — skip alpha/beta/rc/SNAPSHOT/M*/eap/dev.**
 
 Print the resolved version table to the user so they can flag anything they want to pin to an older version.
 
@@ -172,7 +172,7 @@ Before generating files, run a compatibility-matrix check on the resolved versio
 
 4. **Compose BOM ↔ Compose Compiler** — the BOM month should not lead the compiler version by more than ~3 months. If BOM is `2026.04.01` and compiler is from a Kotlin from 2025, downgrade the BOM to the matching window or upgrade Kotlin.
 
-5. **Robolectric ↔ Android SDK** — `robolectric.properties` `sdk=` value must be ≤ Robolectric's supported SDK ceiling. Robolectric 4.16 supports up to Android 14 (SDK 34); newer SDKs may require Robolectric `5.x`. Default `sdk=34`; bump only if Robolectric supports it.
+5. **Robolectric ↔ Android SDK** — `robolectric.properties` `sdk=` value must be ≤ Robolectric's supported SDK ceiling. Robolectric 4.16 supports up to Android 16 (SDK 36), and tests that target SDK 36 need JDK 21. Keep the default `sdk=34`, which is well inside that range; never set a value above the ceiling.
 
 6. **navigation3 ↔ Compose BOM** — Nav3 1.1.x targets Compose 1.7+. If Compose BOM resolves to a Compose < 1.7, downgrade Nav3 or upgrade Compose.
 
@@ -191,7 +191,7 @@ Compatibility check:
 All compatible.
 ```
 
-If a check fails, propose a fix (downgrade or upgrade one specific library) and ask the user to confirm before proceeding. Don't push through with a known-incompatible set — that's the bug class that ate ~3 min on real scaffolds.
+If a check fails, propose a fix (downgrade or upgrade one specific library) and ask the user to confirm before proceeding. Don't push through with a known-incompatible set — it fails only at build time, after every file has been generated.
 
 ## Step 10 — Generate files
 
@@ -223,17 +223,17 @@ Follow the conventions skill for every file. Strict rules:
 - `core/model/` — placeholder; uses `<project>.jvm.library`
 - `core/data/` — Koin Qualifiers, session store interface (if Auth), network interceptor scaffold (if Network), and the **env + dev-tools data layer** (see conventions §Environment + dev tools): `env/EnvironmentConfig.kt`, `env/EnvironmentConfigImpl.kt` (DataStore-backed), `env/di/EnvironmentModule.kt` (`val environmentModule`), and `network/EnvironmentBaseUrlInterceptor.kt`. **`core/data` applies `<project>.android.flavors`** so it gets `BuildConfig.IS_QA` and `BuildConfig.API_BASE_URL`. Add `androidx-datastore-preferences` to its `dependencies { }`.
 - `core/designsystem-base/` (or `core/designsystem/` if mobile-only) — color tokens, typography, Spacing
-- `core/designsystem-mobile/` — `<Project>Theme`, `@<Project>Previews`, `<Project>Loading`, `<Project>ErrorState`, `HandleEffects`
+- `core/designsystem-mobile/` — `<Project>Theme`, `@<Project>Previews`, `<Project>Loading`, `<Project>ErrorState`, `HandleEffects` (mobile-only: no `-mobile` module, these go in `core/designsystem/`)
 - `core/ui-mobile/` — shared composables + **dev-tools UI** under `dev/`: `ShakeDetector.kt` (`ShakeListener`), `DevToolsBroadcastListener.kt`, `EnvSelectorDialog.kt`, `DevToolsHost.kt`. Verbatim shapes from the conventions skill. Depends on `:core:data`. **Does NOT apply `<project>.android.flavors`.**
 - `core/testing/` — `MainCoroutineRule` + shared test helpers
-- If TV: `core/designsystem-tv/`, `core/ui-tv/` (with its own `dev/DevToolsHost.kt` — broadcast-only, no shake). When both mobile + TV are picked, lift `DevToolsBroadcastListener.kt` and `EnvSelectorDialog.kt` into a shared `core/ui-base/` module that both `ui-mobile` and `ui-tv` depend on. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
+- If TV: `core/designsystem-tv/`, `core/ui-tv/` (with its own `dev/DevToolsHost.kt` — broadcast-only, no shake). When both mobile + TV are picked, lift `DevToolsBroadcastListener.kt`, `EnvSelectorDialog.kt` into a shared `core/ui-base/` module that both `ui-mobile` and `ui-tv` depend on. Mobile-only projects keep everything under `core/ui-mobile/dev/`.
 
 ### 10.5 — feature modules
 
 For each user-listed feature `<feature>`:
 
 - `feature/<feature>/data/` — **shared between mobile and TV, but internal to the feature.** Build file applies `<prefix>.android.library` + `<prefix>.android.lint` (+ `ksp` if Moshi codegen / Room). Generates `<Feature>Repository.kt` (public interface), `<Feature>RepositoryImpl.kt` (**marked `internal class`** — not visible outside the data module), and `di/<Feature>DataModule.kt` exposing `val <feature>DataModule`. Public surface of this module is exactly two symbols: the `Repository` interface and the `<feature>DataModule` Koin value. Everything else stays `internal`. See `conventions/references/data-encapsulation.md` for the verbatim shapes.
-- `feature/<feature>/ui-mobile/` — **owns its own MVI stack**: `build.gradle.kts` applying `<prefix>.android.feature`, Route + Entry in `<root-pkg>.feature.<feature>`, MVI trio, `<Feature>ViewModel`, Screen + ScreenContent + `@<Project>Previews` + Robolectric Compose tests, `Module.kt` with `val <feature>Module` registering the mobile VM, `<Feature>Modules.kt` aggregating `<feature>Module + <feature>DataModule`. Depends on `:core:designsystem-mobile` and `:core:ui-mobile`.
+- `feature/<feature>/ui-mobile/` — **owns its own MVI stack**: `build.gradle.kts` applying `<prefix>.android.feature`, Route + Entry in `<root-pkg>.feature.<feature>`, MVI trio, `<Feature>ViewModel`, Screen + ScreenContent + `@<Project>Previews` + Robolectric Compose tests, `Module.kt` with `val <feature>Module` registering the mobile VM, `<Feature>Modules.kt` aggregating `<feature>Module + <feature>DataModule`. Depends on `:core:designsystem-mobile` (`:core:designsystem` if mobile-only) and `:core:ui-mobile`.
 - **If TV: `feature/<feature>/ui-tv/`** — **independent MVI stack, in the `.tv` sub-package**. Same shape as ui-mobile but under `<root-pkg>.feature.<feature>.tv` so class names (`<Feature>ViewModel`, `<Feature>Route`, `<Feature>Action/State/Effect`, `<Feature>Screen`, `<Feature>ScreenContent`) don't collide. Has its own `<Feature>ViewModel` whose state, actions, and effects can diverge from mobile (focus-driven nav, D-pad input, different layouts). Has its own Koin `Module.kt`, its own `<Feature>Modules.kt` aggregator (same identifier `<feature>Modules`, but in the `.tv` package — `app-tv` imports it from there). Depends on `:core:designsystem-tv` and `:core:ui-tv`, and reuses the **same** `:feature:<feature>:data` module. Has its own ViewModel tests and Compose UI tests under `src/test/kotlin/`.
 
 **Rule:** every ui module has its own ViewModel. Never share a ViewModel between mobile and TV. The data module is shared, the ui logic is not.
@@ -256,7 +256,7 @@ For each user-listed feature `<feature>`:
 
 - **Spotless block in root build.gradle.kts** — target `**/*.kt` and `**/*.kts`, ktlint at the catalog-pinned version.
 - If pre-commit: `.githooks/pre-commit` + setup note.
-- If CI: `.github/workflows/ci.yml`.
+- If CI: `.github/workflows/build.yml`.
 - If Dependabot: `.github/dependabot.yml`.
 
 ### 10.8 — Firebase (if any)
@@ -287,12 +287,12 @@ Generate the project-local planner and implementer skills with this layout:
 **Rules for the generated files:**
 
 - **`SKILL.md` is short and operational.** ~200–400 lines for the planner, ~400–600 lines for the implementer. It covers workflow (TDD-for-VM / test-after-for-Compose, branch setup, quality gates, Boy Scout Rule, commit cadence, before-you're-done checklist), the MVI base type signatures, the `(modifier, state, onAction)` ScreenContent contract, and the project-specific module inventory. The SKILL.md does NOT inline the Compose authoring rules; it points at `references/compose-authoring.md` and tells the reader to re-read the relevant section before any Compose decision.
-- **`references/compose-authoring.md`** is generated by copying the content of `android-project-starter:conventions` → `references/compose-authoring.md` verbatim, then adapting:
+- **`references/compose-authoring.md`**: `cp` the conventions skill's `references/compose-authoring.md` into place (don't write it out yourself), then adapt it with targeted edits:
   - Replace generic `<Project>` / `<root-pkg>` placeholders with the actual project's class prefix and root package.
   - Replace generic file references (`HomeScreenContent.kt`) with the actual file path under this project's feature inventory (e.g. `feature/home/ui-mobile/src/main/kotlin/.../HomeScreenContent.kt`) — pick whichever feature the user generated as the closest canonical example.
   - Remove the TV-specific subsection if the project didn't pick TV. Keep it if TV was picked, and point at the actual TV-flavored feature module.
   - Replace the generic `LocalScrollFade` / design-system token examples with whatever this project actually generated (or strike the example if it doesn't apply).
-- **`references/project-architecture.md`** captures the module inventory, MVI base type signatures, navigation map, GraphQL/Retrofit operation list (if any), Koin module conventions, and theme tokens. The planner and implementer both load it at the start of every run. Generate one canonical copy and either symlink it from both skill directories or copy it; either is fine.
+- **`references/project-architecture.md`** captures the module inventory, MVI base type signatures, navigation map, GraphQL/Retrofit operation list (if any), Koin module conventions, and theme tokens. The planner and implementer both load it at the start of every run. Write one canonical copy, then `cp` or symlink it into the other skill directory; don't write it twice.
 - **The implementer's SKILL.md "Compose authoring rules" section must be a pointer block, not a content section.** Use the exact markdown template in `references/file-templates.md` (substitute project-specific names). It points the implementer at `references/compose-authoring.md` and enumerates the decisions that require re-reading the reference (state ownership, stability annotations, modifier ordering, side-effect API, lazy-list discipline, animation, composition locals, Canvas, accessibility, crash diagnosis, recomposition profiling).
 
 This split keeps the SKILL.md scannable while keeping the operational depth available on demand. The planner skill is shorter and doesn't ship `compose-authoring.md` — it ships `project-architecture.md` and trusts the implementer to load Compose rules when it actually writes code.
@@ -371,12 +371,14 @@ If any of these are missing for any feature, add them before running gradle. If 
 
 Run each step. If a step fails, **read the error, fix the offending file(s), and re-run**. Iterate until all six pass. Use `--no-daemon` to avoid stale-daemon false negatives.
 
+**Send the output to a log.** Make one directory outside the project with `mktemp -d`, once. Append `--console=plain > <log-dir>/<step-and-attempt>.log 2>&1; echo $?` to each command, using a new file name each time. On exit 0, don't read the log into context, except for command 2: the dependency report exits 0 even when artifacts don't resolve, so search its log for `FAILED`. On a failure, read it. Keep the logs for the warning sweep in Step 11.4.
+
 1. `./gradlew help --no-daemon` — verifies `settings.gradle.kts` parses and `build-logic/` compiles. Most "convention plugin doesn't compile" errors surface here.
 2. `./gradlew :app-mobile:dependencies --no-daemon --configuration qaDebugCompileClasspath` — verifies the version catalog resolves and module dependencies are reachable on the **default (qa)** variant.
-3. `./gradlew :app-mobile:compileQaDebugKotlin --no-daemon` (and `:app-tv:compileQaDebugKotlin` if TV) — verifies Kotlin source compiles for the default flavor.
-4. `./gradlew :app-mobile:compileProdDebugKotlin --no-daemon` (and `:app-tv:compileProdDebugKotlin` if TV) — verifies the prod flavor also compiles. Catches accidental references to `IS_QA` outside dev-tools gating, or to flavor-specific code that isn't isolated.
+3. `./gradlew :app-mobile:compileQaDebugKotlin --warning-mode=all --no-daemon` (and `:app-tv:compileQaDebugKotlin` if TV) — verifies Kotlin source compiles for the default flavor.
+4. `./gradlew :app-mobile:compileProdDebugKotlin --warning-mode=all --no-daemon` (and `:app-tv:compileProdDebugKotlin` if TV) — verifies the prod flavor also compiles. Catches accidental references to `IS_QA` outside dev-tools gating, or to flavor-specific code that isn't isolated.
 5. `./gradlew :feature:<first>:ui-mobile:compileDebugUnitTestKotlin --no-daemon` — **test-compile smoke check**. Pick any one feature module and compile its unit tests. Feature modules have no flavors, so the variant is `debug` (not `qaDebug`). Catches generated-test issues (wrong imports, stale type references in mocks, Compose test-class wiring) before the full test suite runs.
-6. `./gradlew spotlessCheck detekt lint test --no-daemon` — runs Spotless, detekt, Android Lint, and unit tests across the project. (If `spotlessCheck` fails, run `./gradlew spotlessApply` and re-run.)
+6. `./gradlew spotlessCheck detekt lint test --warning-mode=all --no-daemon` — runs Spotless, detekt, Android Lint, and unit tests across the project. (If `spotlessCheck` fails, run `./gradlew spotlessApply` and re-run.)
 
 **Fix-loop policy:**
 - Read the full stdout AND stderr from a failure. Identify the file + line.
@@ -398,23 +400,23 @@ Run each step. If a step fails, **read the error, fix the offending file(s), and
 
 ### 11.4 — Warning sweep (REQUIRED — do not skip)
 
-A clean compile/test run is not enough — **warnings must be addressed too**. After the four gradle commands pass, scan their output for warnings and fix them:
+A clean compile/test run is not enough — **warnings must be addressed too**. After the six gradle commands pass, their logs and reports already hold the warnings, so don't re-run Gradle to collect them. An up-to-date task prints nothing, so search every log in the log directory, not only the last. Fix what you find:
 
-1. **Kotlin compiler warnings** — re-run `./gradlew :app-mobile:compileQaDebugKotlin --warning-mode=all --no-daemon` (and `:app-tv:compileQaDebugKotlin` if TV). Look for lines starting with `w:` (warning) or containing `warning:`. Categories to expect and how to handle:
+1. **Kotlin compiler warnings** — search the logs for lines starting with `w:` or containing `warning:`. Categories to expect and how to handle:
    - **Deprecation warnings** (`'X' is deprecated`) — switch to the recommended replacement. Don't suppress unless the replacement isn't available yet (then `@Suppress("DEPRECATION")` with a one-line comment explaining why).
    - **Unused parameters / variables** — remove them, or rename to `_` if required by an override.
    - **Unchecked casts** — narrow the type at the source, don't blanket-suppress.
    - **`@OptIn` required** — add the targeted `@OptIn(...)` to the call site, not file-level.
-2. **Android Lint warnings** — re-run `./gradlew lint --no-daemon`, then open the per-module HTML reports under each module's `build/reports/lint-results-debug.html`. Triage:
+2. **Android Lint warnings** — open the lint reports under each module's `build/reports/`. Triage:
    - **Correctness** (`MissingPermission`, `WrongConstant`, `InvalidPackage`) — fix immediately.
    - **Security** (`HardcodedDebugMode`, `SetJavaScriptEnabled`) — fix immediately.
    - **Accessibility** (`ContentDescription`, `LabelFor`) — fix unless the element is decorative; if decorative, set `contentDescription = null` explicitly.
    - **Performance** (`UnusedResources`, `UseSparseArrays`) — remove the unused, accept the rest unless the user reports a real impact.
    - **Style / I18n / Usability** — fix the easy ones; for the rest, add a lint baseline only if there are too many to fix in scope (and tell the user a baseline was created).
-3. **Detekt warnings** — `./gradlew detekt --no-daemon` and inspect `build/reports/detekt/detekt.html` per module. Fix style violations. For categories the user might disagree with (`MagicNumber`, `LongMethod`, `ComplexCondition`), suppress at the function level with a justification comment — don't disable globally.
+3. **Detekt warnings** — inspect `build/reports/detekt/detekt.html` per module. Fix style violations. For categories the user might disagree with (`MagicNumber`, `LongMethod`, `ComplexCondition`), suppress at the function level with a justification comment — don't disable globally.
 4. **Spotless** — `./gradlew spotlessApply --no-daemon` to auto-fix formatting; commit the changes.
 
-After fixing, re-run the full verification cycle (Step 11.3) — both `qaDebug` and `prodDebug` compile must stay green. It must pass with **zero new warnings introduced by your fixes**.
+If you changed any file, re-run the full verification cycle (Step 11.3) — both `qaDebug` and `prodDebug` compile must stay green. It must pass with **zero new warnings introduced by your fixes**.
 
 If you genuinely cannot fix a warning (e.g. it's in generated code, or it's a library bug not yours), suppress narrowly with a comment:
 

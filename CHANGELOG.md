@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: the plugin table no longer says to apply `kotlin.android` on AGP 9.2+; two dev-tools code blocks gain the `getValue` import they need to compile; feature namespaces, the `MainCoroutineRule` package, the plugin count and the mobile-only module names now agree across the skill and its references.
+- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: the greeting, warning sweep and CI filename match what the wizard runs and generates; the Robolectric SDK ceiling is corrected; the README no longer says the wizard never commits; repeated one-question reminders are folded into the single rule at the top.
+- **android-project-aligner** (0.2.0 → 0.2.1) — the reference files give the same `BaseViewModel` type-parameter order, plugin accessors, module paths and namespaces as the conventions they point to; the README lists the skill's eleven phases.
+
+### Changed
+
+- **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: Maven and Gradle plugin versions are resolved with one command instead of a web search and fetch per library, and references are read in one turn. Quality not checked.
+- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: conventions load after the questions, verification output goes to logs, the warning sweep reuses those logs and reports (now covering feature modules), and the generated reference files are copied instead of rewritten. Quality not checked.
+- **android-project-aligner** (0.2.0 → 0.2.1) — Fewer repeated reads and builds: audit reads are batched, only the needed playbook sections are read, Gradle output goes to logs, the final gate is one invocation, the warning sweep reuses its logs and reports, and `compose-authoring.md` is copied instead of rewritten. Quality not checked.
+
 ## [1.11.0] - 2026-12-24
 
 ### Fixed
