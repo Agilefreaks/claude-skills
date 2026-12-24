@@ -41,6 +41,12 @@ pre-existing bug, a performance concern, or behaviour the gap report doesn't nam
 fix it in a phase — record it for the final summary. Prefer a targeted edit to rewriting a
 whole file when the result is the same.
 
+**Gradle output goes to a log.** Make one directory outside the project with `mktemp -d`,
+once. Run every `./gradlew` command in this file and its references with
+`--console=plain > <log-dir>/<phase-and-attempt>.log 2>&1; echo $?`, using a new file name
+each time. On exit 0, don't read the log into context. On a failure, read it. Keep the logs
+for the warning sweep in Step 9.
+
 **Reporting as you go.** Say in one line what you're about to do before each phase, and
 give a brief update when you find something load-bearing or change direction. Before
 reporting a phase green, tie the claim to a command you actually ran: if a build or check
@@ -140,7 +146,7 @@ Print these and ask the user to confirm or correct them in one batch (this is th
 
 ## Step 2 — Inventory audit (read-only)
 
-Walk through the project and classify every module. **This step writes nothing.** It only reads and grep's.
+Walk through the project and classify every module. **This step writes nothing.** It only reads and grep's. The areas below are independent reads, so request their recipes together in one turn, then classify.
 
 Read `references/audit-checklist.md` for the canonical checklist — what to look for in each module, the grep recipes, and the "smell → convention" mapping.
 
@@ -223,7 +229,9 @@ Convert the gap report into an **ordered phase list**. Each phase has:
 
 ### Canonical phase order
 
-Read `references/migration-playbook.md` for the canonical phase recipes. The default ordering is:
+`references/migration-playbook.md` holds the recipe for each phase. Read only the sections for
+phases that have findings, located by their `## Phase N` headings, plus `## Cross-phase rules`;
+read `## Deferred-decision migrations` only if the user opts in to one. The default ordering is:
 
 1. **Foundation: catalog + build-logic** — consolidate `gradle/libs.versions.toml`, scaffold `build-logic/convention/` with the 9 (or 8) plugin classes + `ProjectExtensions.kt`, register them in `build-logic/convention/build.gradle.kts`, declare convention plugin aliases in the catalog. Verification: `./gradlew help --no-daemon`. Skippable: no — every later phase depends on the convention plugin ids being resolvable.
 
@@ -375,6 +383,8 @@ If yes (or if Phase 11 was already selected), generate the skills exactly as `in
         └── compose-authoring.md          # the full Compose rules (copy + project-adapt)
 ```
 
+For `compose-authoring.md`, `cp` the conventions skill's `references/compose-authoring.md` into place and then edit it; don't write the file out yourself.
+
 **If the skills already exist** (e.g. from a previous aligner run or from `init-android-project`), this is a *refresh* — diff the current files against what would be generated now, and apply the diff. Don't blindly overwrite — the user may have hand-edited their planner/implementer skills. Show the diff and ask before applying.
 
 Commit:
@@ -390,21 +400,26 @@ Run the full quality gate across all phases applied:
 
 ```bash
 ./gradlew spotlessApply --no-daemon
-./gradlew spotlessCheck detekt lint test --no-daemon
-./gradlew :app-mobile:compileQaDebugKotlin --no-daemon
-./gradlew :app-mobile:compileProdDebugKotlin --no-daemon   # only if flavors phase was applied
-# if TV:
-./gradlew :app-tv:compileQaDebugKotlin --no-daemon
-./gradlew :app-tv:compileProdDebugKotlin --no-daemon
+# one invocation, so Gradle starts and configures once
+./gradlew spotlessCheck detekt lint test \
+  :app-mobile:compileQaDebugKotlin \
+  :app-mobile:compileProdDebugKotlin \
+  --warning-mode=all --no-daemon
+# drop the Prod task if the flavors phase was not applied
+# if TV, add :app-tv:compileQaDebugKotlin and :app-tv:compileProdDebugKotlin
 ```
 
 If anything fails: same fix-loop policy (5 iterations). If still broken, halt and ask.
 
 Then run the warning sweep (same as `init-android-project` Step 11.4):
 
-1. `./gradlew :app-mobile:compileQaDebugKotlin --warning-mode=all --no-daemon` — fix deprecations, unused params, unchecked casts.
-2. `./gradlew lint --no-daemon` — triage Lint warnings: correctness + security fix immediately, accessibility fix unless decorative, performance/style fix the easy ones.
-3. `./gradlew detekt --no-daemon` — fix style violations; suppress narrowly with comments if a category is genuinely disputed.
+The runs above already produced everything the sweep needs, so don't re-run Gradle to collect warnings. An up-to-date task prints nothing, so search every log in the log directory, not only the last.
+
+1. Kotlin: search the logs for `^w:` and `warning:` — fix deprecations, unused params, unchecked casts.
+2. Lint: read the reports under each module's `build/reports/` and triage — correctness + security fix immediately, accessibility fix unless decorative, performance/style fix the easy ones.
+3. Detekt: read its reports there too — fix style violations; suppress narrowly with comments if a category is genuinely disputed.
+
+If the sweep changes any file, run the quality gate above once more.
 
 Any warnings introduced by the migration itself must be fixed. Warnings already in the project before the migration started can be left for the Boy Scout phase in the implementer skill — but log them in the final summary so the user knows what's outstanding.
 

@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **web-frontend-tooling** (0.1.0 → 0.1.1) — Lower load per run: Setup moved to `references/setup.md`, versions are pinned by the install itself, and config files are written in one turn. Quality not checked.
 - **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: Maven and Gradle plugin versions are resolved with one command instead of a web search and fetch per library, and references are read in one turn. Quality not checked.
 - **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: conventions load after the questions, verification output goes to logs, the warning sweep reuses those logs and reports (now covering feature modules), and the generated reference files are copied instead of rewritten. Quality not checked.
+- **android-project-aligner** (0.2.0 → 0.2.1) — Fewer repeated reads and builds: audit reads are batched, only the needed playbook sections are read, Gradle output goes to logs, the final gate is one invocation, the warning sweep reuses its logs and reports, and `compose-authoring.md` is copied instead of rewritten. Quality not checked.
 
 ## [1.10.0] - 2026-10-02
 
