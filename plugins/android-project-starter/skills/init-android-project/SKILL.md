@@ -24,7 +24,7 @@ These apply to every step below, for the whole run.
 - **Never overwrite an existing file without asking.** Bail in Step 0 if cwd looks like an existing project.
 - **Commit only the scaffold, only after verification passes.** `git init` + `git add .` + `git commit -m "setup architecture"` runs in Step 12, after the build-success gate is green. Don't commit before verification. Don't push — never run `git push`, never set a remote.
 - **Never `--no-verify`.** If a pre-commit hook fails, fix the root cause (usually `spotlessApply`) and re-stage. Bypassing the hook lands a broken state in source control.
-- **Never modify files outside cwd.**
+- **Never modify files outside cwd.** The one exception is the temporary log directory in Step 11.3.
 - **Never invent helpers in build-logic.** Use exactly the 9 (or 8) plugin classes the conventions skill names. Inline duplication is the right call.
 - **Never use `CommonExtension`.** Each plugin configures its own `ApplicationExtension` or `LibraryExtension`.
 - **Never declare a `package`** on convention plugin classes — they live in the default package.
@@ -371,7 +371,7 @@ If any of these are missing for any feature, add them before running gradle. If 
 
 Run each step. If a step fails, **read the error, fix the offending file(s), and re-run**. Iterate until all six pass. Use `--no-daemon` to avoid stale-daemon false negatives.
 
-**Send the output to a log.** Make one directory outside the project with `mktemp -d`, once. Append `--console=plain > <log-dir>/<step-and-attempt>.log 2>&1; echo $?` to each command, using a new file name each time. On exit 0, don't read the log into context. On a failure, read it. Keep the logs for the warning sweep in Step 11.4.
+**Send the output to a log.** Make one directory outside the project with `mktemp -d`, once. Append `--console=plain > <log-dir>/<step-and-attempt>.log 2>&1; echo $?` to each command, using a new file name each time. On exit 0, don't read the log into context, except for command 2: the dependency report exits 0 even when artifacts don't resolve, so search its log for `FAILED`. On a failure, read it. Keep the logs for the warning sweep in Step 11.4.
 
 1. `./gradlew help --no-daemon` — verifies `settings.gradle.kts` parses and `build-logic/` compiles. Most "convention plugin doesn't compile" errors surface here.
 2. `./gradlew :app-mobile:dependencies --no-daemon --configuration qaDebugCompileClasspath` — verifies the version catalog resolves and module dependencies are reachable on the **default (qa)** variant.
