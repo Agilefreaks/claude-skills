@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: the plugin table no longer says to apply `kotlin.android` on AGP 9.2+; two dev-tools code blocks gain the `getValue` import they need to compile; feature namespaces, the `MainCoroutineRule` package, the plugin count and the mobile-only module names now agree across the skill and its references.
+- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: the greeting, warning sweep and CI filename match what the wizard runs and generates; the Robolectric SDK ceiling is corrected; the README no longer says the wizard never commits; repeated one-question reminders are folded into the single rule at the top.
+- **android-project-aligner** (0.2.0 → 0.2.1) — the reference files give the same `BaseViewModel` type-parameter order, plugin accessors, module paths and namespaces as the conventions they point to; the README lists the skill's eleven phases.
+
+### Changed
+
+- **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: Maven and Gradle plugin versions are resolved with one command instead of a web search and fetch per library, and references are read in one turn. Quality not checked.
+- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: conventions load after the questions, verification output goes to logs, the warning sweep reuses those logs and reports (now covering feature modules), and the generated reference files are copied instead of rewritten. Quality not checked.
+- **android-project-aligner** (0.2.0 → 0.2.1) — Fewer repeated reads and builds: audit reads are batched, only the needed playbook sections are read, Gradle output goes to logs, the final gate is one invocation, the warning sweep reuses its logs and reports, and `compose-authoring.md` is copied instead of rewritten. Quality not checked.
+
 ## [1.11.0] - 2026-12-24
 
 ### Fixed
@@ -15,18 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **feature-development** (0.5.0 → 0.5.1) — the branch is created after plan approval, not inside plan mode; a baseline that plan mode cannot run is run right after approval; the ping-pong introduction matches its state machine; the README no longer mentions a merge the skill never does.
 - **web-frontend-tooling** (0.1.0 → 0.1.1) — hooks and setup run the installed binaries (`pnpm exec`, `yarn run`) instead of fetching fresh copies with `dlx`; `knip` is installed only when wanted.
 - Repository docs — the release-versioning note no longer counts two releases; the README's "Adding Plugins" steps include the catalogue row and validation; the skill-authoring rules name the prompt-audit command.
-- **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: the plugin table no longer says to apply `kotlin.android` on AGP 9.2+; two dev-tools code blocks gain the `getValue` import they need to compile; feature namespaces, the `MainCoroutineRule` package, the plugin count and the mobile-only module names now agree across the skill and its references.
-- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: the greeting, warning sweep and CI filename match what the wizard runs and generates; the Robolectric SDK ceiling is corrected; the README no longer says the wizard never commits; repeated one-question reminders are folded into the single rule at the top.
-- **android-project-aligner** (0.2.0 → 0.2.1) — the reference files give the same `BaseViewModel` type-parameter order, plugin accessors, module paths and namespaces as the conventions they point to; the README lists the skill's eleven phases.
 
 ### Changed
 
 - **code-review** (1.5.0 → 1.5.1) — Lower load per run: Setup moved to `references/setup.md`, independent context is fetched in one turn, and this repo's review workflow cancels superseded runs. Quality not checked.
 - **feature-development** (0.5.0 → 0.5.1) — Lower load per run: Setup moved to `references/setup.md`, Solo AI no longer reads the collaboration-modes reference, the baseline suite runs while code is read, and the history-reshaping recipe is stated once. Quality not checked.
 - **web-frontend-tooling** (0.1.0 → 0.1.1) — Lower load per run: Setup moved to `references/setup.md`, versions are pinned by the install itself, and config files are written in one turn. Quality not checked.
-- **android-project-starter** (0.4.0 → 0.4.1) — `conventions`: Maven and Gradle plugin versions are resolved with one command instead of a web search and fetch per library, and references are read in one turn. Quality not checked.
-- **android-project-starter** (0.4.1 → 0.4.2) — `init-android-project`: conventions load after the questions, verification output goes to logs, the warning sweep reuses those logs and reports (now covering feature modules), and the generated reference files are copied instead of rewritten. Quality not checked.
-- **android-project-aligner** (0.2.0 → 0.2.1) — Fewer repeated reads and builds: audit reads are batched, only the needed playbook sections are read, Gradle output goes to logs, the final gate is one invocation, the warning sweep reuses its logs and reports, and `compose-authoring.md` is copied instead of rewritten. Quality not checked.
 
 ## [1.10.0] - 2026-10-02
 

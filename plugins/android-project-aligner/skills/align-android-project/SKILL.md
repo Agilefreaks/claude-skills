@@ -24,7 +24,7 @@ Each phase commits on the migration branch. The user controls when (or whether) 
 
 ## Guardrails — these hold for the whole run
 
-- **Never modify files outside cwd.**
+- **Never modify files outside cwd.** The one exception is the temporary Gradle log directory below.
 - **Never push, never set a remote.** Commit boundary is the phase; merge is the user's job.
 - **Never `--no-verify`.** Pre-commit hooks exist for a reason and run in CI anyway. Fix the root cause.
 - **Never overwrite the user's hand-edited files without asking.** Particularly project-local skills (`.claude/skills/`) and config files (`.detekt/config.yml`, `.lint/config.xml`, `.editorconfig`, CI workflows) — diff first, ask before applying.
@@ -42,7 +42,8 @@ fix it in a phase — record it for the final summary. Prefer a targeted edit to
 whole file when the result is the same.
 
 **Gradle output goes to a log.** Make one directory outside the project with `mktemp -d`,
-once. Run every `./gradlew` command in this file and its references with
+once. Run every Gradle build and check in this file and its references (not quick probes such as
+`./gradlew --version`) with
 `--console=plain > <log-dir>/<phase-and-attempt>.log 2>&1; echo $?`, using a new file name
 each time. On exit 0, don't read the log into context. On a failure, read it. Keep the logs
 for the warning sweep in Step 9.
@@ -404,16 +405,16 @@ Run the full quality gate across all phases applied:
 ./gradlew spotlessCheck detekt lint test \
   :app-mobile:compileQaDebugKotlin \
   :app-mobile:compileProdDebugKotlin \
-  --warning-mode=all --no-daemon
+  --warning-mode=all --continue --no-daemon
 # drop the Prod task if the flavors phase was not applied
 # if TV, add :app-tv:compileQaDebugKotlin and :app-tv:compileProdDebugKotlin
 ```
 
 If anything fails: same fix-loop policy (5 iterations). If still broken, halt and ask.
 
-Then run the warning sweep (same as `init-android-project` Step 11.4):
+Then run the warning sweep (adapted from `init-android-project` Step 11.4):
 
-The runs above already produced everything the sweep needs, so don't re-run Gradle to collect warnings. An up-to-date task prints nothing, so search every log in the log directory, not only the last.
+The runs above already produced everything the sweep needs, so don't re-run Gradle to collect warnings. An up-to-date task prints nothing, so search every log in the log directory, not only the last. Later phases move and fix code, so keep a warning from an older log only if the current source still shows it.
 
 1. Kotlin: search the logs for `^w:` and `warning:` — fix deprecations, unused params, unchecked casts.
 2. Lint: read the reports under each module's `build/reports/` and triage — correctness + security fix immediately, accessibility fix unless decorative, performance/style fix the easy ones.
