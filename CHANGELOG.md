@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **code-review** (1.5.0 → 1.5.1) — Setup and README no longer quote a stale price ratio for Fable, or claim it runs more classifiers than Opus.
 
+### Changed
+
+- **code-review** (1.5.0 → 1.5.1) — Lower load per run: Setup moved to `references/setup.md`, independent context is fetched in one turn, and this repo's review workflow cancels superseded runs. Quality not checked.
+
 ## [1.10.0] - 2026-10-02
 
 ### Changed
