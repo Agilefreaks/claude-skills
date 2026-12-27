@@ -1,6 +1,6 @@
 ---
 name: test-writing
-description: "Write the right tests when required during development. Decides what is worth testing, at which level of the test pyramid, where to draw the test boundary (real owned persistence vs. mocked vendor services), in what order, then writes and refactors them clean. Based on Robert C. Martin's testing discipline (Three Laws of TDD, red-green-refactor, the Test Automation Pyramid, F.I.R.S.T.) and Simon Willison's agentic testing patterns (first run the tests, confirm red, never trust unexecuted code). Use when writing tests for new or changed code, doing TDD, backfilling tests for untested or legacy code, or improving test quality. Also use when asked to set up, configure, or onboard this skill."
+description: "Writes the right tests for a change: decides what is worth testing, at which level of the test pyramid, where to draw the test boundary (real owned persistence vs. mocked vendor services), and in what order, then writes the tests and refactors them clean. Use when writing tests for new or changed code, doing TDD (red-green-refactor), backfilling tests for untested or legacy code, or improving test quality. Also use when asked to set up, configure, or onboard this skill."
 ---
 
 # Test Writing Skill
@@ -21,28 +21,8 @@ description: "Write the right tests when required during development. Decides wh
 
 ## Setup
 
-When asked to set up, configure, onboard, or create a rules file for this skill:
-
-1. Read all existing project rules (`.claude/rules/`, `CLAUDE.md`) first. Do not
-   duplicate test commands, framework choices, or conventions that already exist.
-2. Inspect the project for testing indicators: test directories, test-framework
-   dependencies in package manifests, CI test steps, coverage tooling, and the
-   existing tests themselves (to read the prevailing style).
-3. Present the user with interactive choices for each skill-specific decision:
-   - **Test levels in use** — which pyramid levels the project maintains (unit,
-     component, integration, system/E2E) and where each lives.
-   - **Persistence vs. external services** — which datastores are owned (test for
-     real) and which dependencies are vendor/third-party (mock at the HTTP layer).
-   - **Coverage expectations** — what the project considers adequate per change type.
-   - **Test style conventions** — naming, structure (AAA / Given-When-Then),
-     one-concept-per-test policy.
-   - **Test data strategy** — fixtures, factories, builders, and any sanctioned
-     provisional setup pattern (see Phase 3).
-4. Write `.claude/rules/test-writing.md` containing only the user's choices. Omit
-   any decision where the user accepts the default — the skill's built-in behavior
-   handles those.
-
-If the user accepts all defaults, confirm that no rules file is needed and stop.
+When asked to set up, configure, onboard, or create a rules file for this skill, read
+`references/setup.md` and follow it. Writing tests does not need it.
 
 ---
 
@@ -141,9 +121,7 @@ The same discipline applies whether the production code exists yet or not:
   **confirm it fails for the right reason (red)**, then implement the minimum to
   make it pass (green). Confirming red is the step most easily skipped — without
   it you cannot tell a passing test from a test that never actually exercised the
-  change. (Three Laws of TDD: write no production code until a failing test
-  demands it; write no more of a test than is sufficient to fail; write no more
-  production code than is sufficient to pass.)
+  change.
 - **New / changed code:** map each behavior identified in Phase 1 to a test that
   accompanies the diff.
 - **Backfill / legacy:** write **characterization tests** that pin the *current*
@@ -173,6 +151,13 @@ When the component under test is one slice of a bigger feature:
 
 Run the tests using whatever command the project has configured.
 
+### Stay inside the change
+
+If a test exposes a pre-existing bug, or you notice one while reading, do not fix
+it here unless the requested change cannot work without it — report it as a
+follow-up. Change production code only as far as the task asks. Scratch checks do
+not become permanent test files.
+
 ---
 
 ## Phase 4: Refactor and quality gate
@@ -188,15 +173,13 @@ Tests are first-class code. Once green, clean them before moving on.
   inserting rows directly into the database. Arrangement, like assertion, should
   couple to behavior, not internals — so tests don't break on refactoring.
   - *Extension point:* if the project deliberately seeds state via direct
-    DB/fixtures (for speed or hard-to-reach states) and its rules sanction it,
-    follow them. Default is front-door arrangement.
-- **Apply the F.I.R.S.T. gate** to every test:
-  - **Fast** — milliseconds, or the suite gets abandoned.
-  - **Independent** — no ordering or shared-state dependence between tests.
-  - **Repeatable** — same result every run, any environment; no clocks, network,
-    or randomness leaking in.
-  - **Self-validating** — a clear pass/fail, no manual interpretation.
-  - **Timely** — written with (ideally just before) the code they cover.
+    DB/fixtures (for speed or hard-to-reach states) and its rules sanction it, or
+    its established suite already does it, follow that. Otherwise arrange through
+    the front door.
+- **Apply the F.I.R.S.T. gate** to every test: fast for its pyramid level,
+  independent of other tests, repeatable in any environment (no clocks, live
+  network, or randomness leaking in), self-validating, and written alongside the
+  code it covers.
 - **Clean-test rules:** one concept per test, descriptive names, no logic
   (conditionals/loops) in the test body.
 
@@ -224,7 +207,10 @@ deciding unilaterally.
   feature still wrong. Actually run the thing: invoke the function, exercise the
   endpoint, run the CLI, drive the UI and look at the result. (Mechanism is
   project-specific — use whatever the project provides.)
-- **Report** clearly:
+- **Report** what happened, leading with the outcome: what is now covered and
+  whether the suite passes. Tie each claim to a command you ran; if a test fails
+  or a step was skipped, say so. Write for someone who did not watch you work.
+  Then cover:
   - what was tested, and at which pyramid level;
   - what was deliberately left untested, and why;
   - any provisional setup seams left behind (Phase 3) and the API that will let
@@ -251,8 +237,9 @@ deciding unilaterally.
    test your database for real, intercept third-party HTTP at the lowest level.
 4. **Coverage proportionate to risk** — quantity follows blast radius; prefer the
    lowest meaningful level of the pyramid.
-5. **Confirm red, then green, then refactor** — a test that never failed proves
-   nothing; execute before you trust.
+5. **In test-first work, confirm red, then green, then refactor** — a test-first
+   test that never failed proves nothing. Characterization tests start green;
+   check that their assertions pin observed output. Execute before you trust.
 6. **Match the project's idiom; improve it incrementally by suggestion** — never
    by silent wholesale rewrite.
 7. **Defer honestly** — say what the tests do not prove.
