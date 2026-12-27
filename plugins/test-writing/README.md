@@ -12,21 +12,21 @@ Decides what is worth testing, at which level of the pyramid, where to draw the 
 Highlights:
 
 - **Learns the project first** — conforms to an established suite's idiom; applies the principles directly on greenfield. Improves legacy suites incrementally, by suggestion.
-- **Draws the test boundary deliberately** — owned persistence (your database) is treated as application behavior and tested for real; external/vendor services are mocked at the lowest level (HTTP requests, not codebase clients).
+- **Draws the test boundary deliberately** — owned persistence (your database) is treated as application behavior and tested for real; external/vendor services are mocked at the lowest level (the wire, such as HTTP requests, not codebase clients).
 - **Sequences within a feature** — prefers logical (dependency) order so setup uses real front-door APIs; when forced out of order, isolates provisional setup behind a single swappable seam.
 - **Verifies for real** — passing tests aren't enough; the code is actually executed before it's trusted.
 
 Five phases:
 
 1. **Learn the project & triage what's worth testing** — run/read existing tests, classify dependencies, decide which behaviors deserve coverage
-2. **Decide how much, at what level, and where to draw the boundary** — pyramid level + real-persistence vs. HTTP-mocked vendors
+2. **Decide how much, at what level, and where to draw the boundary** — pyramid level + real persistence vs. vendors mocked at the wire
 3. **Write the tests** — TDD (confirm red), new/changed, or backfill; sequenced within the feature
 4. **Refactor & quality gate** — remove duplication, arrange through the front door, F.I.R.S.T.
 5. **Verify & report** — never trust unexecuted code; report what was and wasn't tested
 
 ## Companion rules file (recommended)
 
-The SKILL.md contains the generic methodology. Test framework, runner commands, coverage expectations, and style conventions are deferred to your project. Run `set up test-writing` in your project to generate `.claude/rules/test-writing.md` interactively.
+The SKILL.md contains the generic methodology. Test levels, the persistence/vendor boundary, coverage expectations, test data, and style conventions are deferred to your project. Run `set up test-writing` in your project to generate `.claude/rules/test-writing.md` interactively.
 
 Project-level concerns (how to run the test suite, build commands) stay in your project's own `CLAUDE.md` / rules — the skill uses whatever is already configured.
 
